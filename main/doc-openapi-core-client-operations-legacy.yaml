@@ -874,6 +874,7 @@ components:
       enum:
       - X.509
       - SSH
+      - CVC
     ClientAddEndEntityRequestDto:
       type: object
       properties:

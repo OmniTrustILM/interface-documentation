@@ -897,6 +897,7 @@ components:
       enum:
       - X.509
       - SSH
+      - CVC
     CmpProfileEditRequestDto:
       type: object
       properties:

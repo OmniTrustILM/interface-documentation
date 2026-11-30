@@ -2212,6 +2212,7 @@ components:
       enum:
       - X.509
       - SSH
+      - CVC
     CertificateUploadSettingsUpdateDto:
       type: object
       properties:

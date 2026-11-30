@@ -1508,6 +1508,7 @@ components:
       enum:
       - X.509
       - SSH
+      - CVC
     CodeBlockAttributeContentData:
       type: object
       properties:

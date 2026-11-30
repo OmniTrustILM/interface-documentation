@@ -1919,6 +1919,7 @@ components:
       enum:
       - X.509
       - SSH
+      - CVC
     CodeBlockAttributeContentData:
       type: object
       properties:
@@ -4171,12 +4172,17 @@ components:
         format:
           $ref: "#/components/schemas/CertificateRequestFormat"
           default: pkcs10
-          description: CSR format
+          description: "Format of the request. A card verifiable certificate request\
+            \ always arrives with format cvc, which Core sends explicitly; an absent\
+            \ format means pkcs10 only"
         existingCertificate:
           type: string
           format: byte
-          description: Base64 of cert to renew. Serial + issuer DN parsed from this
-            constitute the cert identity at the CA.
+          description: "Base64 of cert to renew. For an X.509 certificate, the serial\
+            \ + issuer DN parsed from it constitute the cert identity at the CA. A\
+            \ card verifiable certificate has neither: its identity is the holder\
+            \ reference + authority reference, read from the DER certificate that\
+            \ this field holds."
           minLength: 1
         reuseKey:
           type: boolean
@@ -4200,7 +4206,7 @@ components:
             \ Present ONLY when the connector advertises the CERTIFICATE_REQUEST_STRUCTURED\
             \ feature flag. When present it is the authoritative source of subject\
             \ identity and extensions for this renewal; otherwise identity is derived\
-            \ from existingCertificate (serial + issuer DN) as documented above."
+            \ from existingCertificate as documented above."
           oneOf:
           - $ref: "#/components/schemas/X509RequestContent"
       required:
@@ -4224,9 +4230,15 @@ components:
       - certificateType
     CertificateRequestFormat:
       type: string
+      description: "Format of a certificate request. The request is always sent Base64-encoded.\
+        \ pkcs10 and crmf are the DER of the PKCS#10 or CRMF structure and apply to\
+        \ X.509. cvc is the DER of the complete card verifiable certificate request,\
+        \ including the authentication data object around it when the request is authenticated,\
+        \ and applies to CVC"
       enum:
       - pkcs10
       - crmf
+      - cvc
     GeneralNameEntry:
       type: object
       description: A single Subject Alternative Name entry
@@ -4422,7 +4434,9 @@ components:
         format:
           $ref: "#/components/schemas/CertificateRequestFormat"
           default: pkcs10
-          description: CSR format
+          description: "Format of the request. A card verifiable certificate request\
+            \ always arrives with format cvc, which Core sends explicitly; an absent\
+            \ format means pkcs10 only"
         attributes:
           type: array
           description: Issue-specific dynamic attributes (schema from /issue/attributes)

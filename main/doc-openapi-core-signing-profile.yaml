@@ -1665,6 +1665,7 @@ components:
       enum:
       - X.509
       - SSH
+      - CVC
     CodeBlockAttributeContentData:
       type: object
       properties:
@@ -3240,6 +3241,7 @@ components:
       - rekey
       - replacement
       - pending
+      - link
     CertificateSimpleDto:
       type: object
       properties:
