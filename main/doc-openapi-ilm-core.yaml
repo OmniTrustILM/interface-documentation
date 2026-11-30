@@ -50265,9 +50265,10 @@ components:
 
             The lowercase hex SHA-256 of the entry's DER: of the certificate for a certificate, of the
             `SubjectPublicKeyInfo` for a key pair or private key, of the key as the file holds it for a secret key or
-            a key of an algorithm the platform does not support, and of the request for a certificate request. It is
-            never derived from the entry's position in the file, so a reference cannot come to mean a different entry
-            between inspecting and importing.
+            a key of an algorithm the platform does not support, and of the request for a certificate request. For a
+            certificate or a request of a type other than X.509, it is the SHA-256 of the entry as its type encodes
+            it. It is never derived from the entry's position in the file, so a reference cannot come to mean a
+            different entry between inspecting and importing.
         kind:
           $ref: "#/components/schemas/InspectedEntryKind"
           description: What this entry turned out to be
@@ -50275,15 +50276,32 @@ components:
           type: string
           description: "The name the file gives the entry, such as a keystore alias\
             \ or a PKCS#12 friendly name"
+        certificateType:
+          $ref: "#/components/schemas/CertificateType"
+          description: Type of the entry's certificate or certificate request. Absent
+            for a key with no certificate.
+        holder:
+          type: string
+          description: "Who the entry's certificate was issued to, as its type names\
+            \ the holder. Reported for a certificate of a type other than X.509, which\
+            \ has no subject distinguished name."
+        issuerReference:
+          type: string
+          description: "How the entry's certificate names its issuer, where its type\
+            \ has such a reference. Types other than X.509 only, which have no issuer\
+            \ distinguished name."
         subjectDn:
           type: string
-          description: Subject distinguished name of the entry's certificate
+          description: Subject distinguished name of the entry's certificate. X.509
+            only; absent for other types.
         issuerDn:
           type: string
-          description: Issuer distinguished name of the entry's certificate
+          description: Issuer distinguished name of the entry's certificate. X.509
+            only; absent for other types.
         serialNumber:
           type: string
-          description: Serial number of the entry's certificate
+          description: "Serial number of the entry's certificate, or the identifier\
+            \ its type gives it"
         fingerprint:
           type: string
           description: SHA-256 fingerprint of the entry's certificate
@@ -50297,7 +50315,8 @@ components:
           description: End of the certificate's validity
         subjectAlternativeNames:
           type: array
-          description: Subject alternative names of the entry's certificate
+          description: Subject alternative names of the entry's certificate. X.509
+            only; absent for other types.
           items:
             type: string
         keyAlgorithm:
