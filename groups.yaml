@@ -257,8 +257,9 @@ groups:
   - id: doc-openapi-connector-signature-formatting-provider
     groupName: connector-signature-formatting-provider
     title: Signature Formatting Provider API
+    navLabel: Signature Formatting Provider (timestamping)
     indexCategory: connector
-    description: REST API for implementations of custom Signature Formatting Provider
+    description: REST API for implementations of custom Signature Formatting Provider for timestamping
     serverUrl: https://demo.otilm.com
     extensions:
       x-metrics-profile: "`com.otilm.api.interfaces.connector.common.v2.MetricsController.METRICS_CONFIG`"
