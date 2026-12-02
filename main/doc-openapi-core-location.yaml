@@ -3035,6 +3035,10 @@ components:
       - CertificateKeyUsage
       - CertificateRelationType
       - RenewalWindowSource
+      - TrustedCertificatePurpose
+      - TrustedCertificatePlatformState
+      - TrustedCertificatePlatformSource
+      - TrustedCertificateApplyState
       - OidCategory
       - KeyAlgorithm
       - KeyFormat

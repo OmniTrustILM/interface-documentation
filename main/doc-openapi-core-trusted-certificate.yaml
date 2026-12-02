@@ -27,6 +27,8 @@ paths:
       tags:
       - Trusted Certificate Management
       summary: List Trusted Certificates
+      description: "Deprecated, removed in the release after 2.21.0: use /v2/trustedCertificates.\
+        \ Lists and changes platform trust only."
       operationId: listTrustedCertificates
       responses:
         "200":
@@ -59,6 +61,14 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorMessageDto"
+        "503":
+          description: Platform trust is still being imported after an upgrade; retry
+            later
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorMessageDto"
+      deprecated: true
       security:
       - SessionAuth: []
       - CertificateAuth: []
@@ -67,6 +77,10 @@ paths:
       tags:
       - Trusted Certificate Management
       summary: Create a new Trusted Certificate
+      description: "Deprecated, removed in the release after 2.21.0: use /v2/trustedCertificates.\
+        \ Lists and changes platform trust only. Only CA and self-signed certificates\
+        \ that are neither archived nor expired can be trusted. Creating also needs\
+        \ the permission to create certificates."
       operationId: createTrustedCertificate
       requestBody:
         content:
@@ -81,6 +95,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/UuidDto"
+        "409":
+          description: Already trusted for the platform
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorMessageDto"
         "422":
           description: Unprocessable Content
           content:
@@ -114,6 +134,14 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorMessageDto"
+        "503":
+          description: Platform trust is still being imported after an upgrade; retry
+            later
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorMessageDto"
+      deprecated: true
       security:
       - SessionAuth: []
       - CertificateAuth: []
@@ -123,6 +151,8 @@ paths:
       tags:
       - Trusted Certificate Management
       summary: Get details of a Trusted Certificate
+      description: "Deprecated, removed in the release after 2.21.0: use /v2/trustedCertificates.\
+        \ Lists and changes platform trust only."
       operationId: getTrustedCertificate
       parameters:
       - name: uuid
@@ -160,6 +190,14 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorMessageDto"
+        "503":
+          description: Platform trust is still being imported after an upgrade; retry
+            later
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorMessageDto"
+      deprecated: true
       security:
       - SessionAuth: []
       - CertificateAuth: []
@@ -168,6 +206,8 @@ paths:
       tags:
       - Trusted Certificate Management
       summary: Delete a Trusted Certificate
+      description: "Deprecated, removed in the release after 2.21.0: use /v2/trustedCertificates.\
+        \ Lists and changes platform trust only."
       operationId: deleteTrustedCertificate
       parameters:
       - name: uuid
@@ -201,6 +241,14 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorMessageDto"
+        "503":
+          description: Platform trust is still being imported after an upgrade; retry
+            later
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorMessageDto"
+      deprecated: true
       security:
       - SessionAuth: []
       - CertificateAuth: []

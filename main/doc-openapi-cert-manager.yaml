@@ -9413,8 +9413,8 @@ components:
           description: Private Key Availability
         trustedCa:
           type: boolean
-          description: "Indicator whether CA is marked as trusted, set to null if\
-            \ certificate is not CA"
+          description: Trusted for validation; null when the certificate is not a
+            CA or self-signed certificate
         archived:
           type: boolean
           default: false
@@ -9670,6 +9670,27 @@ components:
       - selfSignedEndEntity
       - intermediateCa
       - rootCa
+    CertificateTrustDto:
+      type: object
+      description: Trust of a certificate
+      properties:
+        trustedCertificateUuid:
+          type: string
+          description: UUID of the Trusted Certificate
+        purposes:
+          type: array
+          description: Purposes the certificate is trusted for; empty only while a
+            platform removal is pending
+          items:
+            $ref: "#/components/schemas/TrustedCertificatePurpose"
+          uniqueItems: true
+        platformState:
+          $ref: "#/components/schemas/TrustedCertificatePlatformState"
+          description: Present when ILM manages platform trust and the certificate
+            has the platform purpose or a pending platform removal
+      required:
+      - purposes
+      - trustedCertificateUuid
     CertificateValidationStatus:
       type: string
       enum:
@@ -9812,8 +9833,8 @@ components:
           description: Private Key Availability
         trustedCa:
           type: boolean
-          description: "Indicator whether CA is marked as trusted, set to null if\
-            \ certificate is not CA"
+          description: Trusted for validation; null when the certificate is not a
+            CA or self-signed certificate
         archived:
           type: boolean
           default: false
@@ -9866,6 +9887,10 @@ components:
           $ref: "#/components/schemas/CertificateRegistrationDetailDto"
           description: Pre-registration authorization status; present only for certificates
             that were pre-registered
+        trust:
+          $ref: "#/components/schemas/CertificateTrustDto"
+          description: "Trust of this certificate, for any subject type; absent when\
+            \ the certificate is neither trusted nor waiting for a platform removal"
         nonCompliantRules:
           type: array
           deprecated: true
@@ -10634,6 +10659,22 @@ components:
       - enabled
       - name
       - uuid
+    TrustedCertificatePlatformState:
+      type: string
+      enum:
+      - pending
+      - applying
+      - applied
+      - failed
+      - removing
+      - removalFailed
+      - missing
+      - unknown
+    TrustedCertificatePurpose:
+      type: string
+      enum:
+      - validation
+      - platform
     X509CertificateDetail:
       type: object
       properties:
@@ -10750,8 +10791,8 @@ components:
           description: Private Key Availability
         trustedCa:
           type: boolean
-          description: "Indicator whether CA is marked as trusted, set to null if\
-            \ certificate is not CA"
+          description: Trusted for validation; null when the certificate is not a
+            CA or self-signed certificate
         archived:
           type: boolean
           default: false
@@ -10804,6 +10845,10 @@ components:
           $ref: "#/components/schemas/CertificateRegistrationDetailDto"
           description: Pre-registration authorization status; present only for certificates
             that were pre-registered
+        trust:
+          $ref: "#/components/schemas/CertificateTrustDto"
+          description: "Trust of this certificate, for any subject type; absent when\
+            \ the certificate is neither trusted nor waiting for a platform removal"
         nonCompliantRules:
           type: array
           deprecated: true
@@ -11775,7 +11820,13 @@ components:
             $ref: "#/components/schemas/RequestAttribute"
         trustedCa:
           type: boolean
-          description: Mark CA certificate as trusted
+          deprecated: true
+          description: "Deprecated, removed in the release after 2.21.0: use the trusted\
+            \ certificates API. Requires the trusted-certificate update permission\
+            \ besides certificate update. true applies the same checks as adding a\
+            \ Trusted Certificate and does nothing when the certificate is already\
+            \ trusted for validation; false has no checks. Sets or clears the validation\
+            \ purpose only; platform trust is untouched."
     RaProfileCertificateValidationSettingsUpdateDto:
       type: object
       properties:
@@ -12579,6 +12630,10 @@ components:
       - CertificateKeyUsage
       - CertificateRelationType
       - RenewalWindowSource
+      - TrustedCertificatePurpose
+      - TrustedCertificatePlatformState
+      - TrustedCertificatePlatformSource
+      - TrustedCertificateApplyState
       - OidCategory
       - KeyAlgorithm
       - KeyFormat
