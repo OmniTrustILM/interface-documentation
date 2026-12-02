@@ -143,21 +143,6 @@ groups:
       - com.otilm.api.interfaces.connector.v2.ComplianceController
       - com.otilm.api.interfaces.connector.v2.ComplianceRuleController
 
-  - id: doc-openapi-connector-content-signing-formatting-provider
-    groupName: connector-content-signing-formatting-provider
-    title: Content Signing Formatting Provider API
-    indexCategory: connector
-    description: REST API for implementations of custom Content Signing Formatting Provider
-    serverUrl: https://demo.otilm.com
-    extensions:
-      x-metrics-profile: "`com.otilm.api.interfaces.connector.common.v2.MetricsController.METRICS_CONFIG`"
-    interfaces:
-      - com.otilm.api.interfaces.connector.common.v2.AttributesController
-      - com.otilm.api.interfaces.connector.common.v2.HealthController
-      - com.otilm.api.interfaces.connector.common.v2.InfoController
-      - com.otilm.api.interfaces.connector.common.v2.MetricsController
-      - com.otilm.api.interfaces.connector.signing.contentsigning.ContentSigningFormattingController
-
   - id: doc-openapi-connector-credential-provider
     groupName: connector-credential-provider
     title: Credential Provider API
@@ -272,8 +257,9 @@ groups:
   - id: doc-openapi-connector-signature-formatting-provider
     groupName: connector-signature-formatting-provider
     title: Signature Formatting Provider API
+    navLabel: Signature Formatting Provider (timestamping)
     indexCategory: connector
-    description: REST API for implementations of custom Signature Formatting Provider
+    description: REST API for implementations of custom Signature Formatting Provider for timestamping
     serverUrl: https://demo.otilm.com
     extensions:
       x-metrics-profile: "`com.otilm.api.interfaces.connector.common.v2.MetricsController.METRICS_CONFIG`"
@@ -283,6 +269,22 @@ groups:
       - com.otilm.api.interfaces.connector.common.v2.InfoController
       - com.otilm.api.interfaces.connector.common.v2.MetricsController
       - com.otilm.api.interfaces.connector.signing.SignatureFormattingController
+
+  - id: doc-openapi-connector-signature-formatting-provider-v2
+    groupName: connector-signature-formatting-provider-v2
+    title: Signature Formatting Provider v2 API
+    indexCategory: connector
+    description: REST API for implementations of custom Signature Formatting Provider v2 for content signing
+    serverUrl: https://demo.otilm.com
+    extensions:
+      x-metrics-profile: "`com.otilm.api.interfaces.connector.common.v2.MetricsController.METRICS_CONFIG`"
+    interfaces:
+      - com.otilm.api.interfaces.connector.common.v2.AttributesController
+      - com.otilm.api.interfaces.connector.common.v2.HealthController
+      - com.otilm.api.interfaces.connector.common.v2.InfoController
+      - com.otilm.api.interfaces.connector.common.v2.MetricsController
+      - com.otilm.api.interfaces.connector.signing.v2.ContentSigningController
+      - com.otilm.api.interfaces.connector.signing.v2.SignatureFormattingController
 
   - id: doc-openapi-core-acme
     groupName: core-acme
