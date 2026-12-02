@@ -20766,6 +20766,7 @@ paths:
       tags:
       - Signing Profile Management
       summary: Disable Signing Profile
+      description: Disable the Signing Profile.
       operationId: disableSigningProfile
       parameters:
       - name: uuid
@@ -20778,6 +20779,17 @@ paths:
       responses:
         "204":
           description: Signing Profile disabled
+        "422":
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
+              example:
+              - Error Message 1
+              - Error Message 2
         "400":
           description: Bad Request
           content:
@@ -20915,6 +20927,8 @@ paths:
       tags:
       - Signing Profile Management
       summary: Disable multiple Signing Profiles
+      description: "Disable the selected Signing Profiles one by one, returning a\
+        \ failure for each Signing Profile that cannot be disabled."
       operationId: bulkDisableSigningProfiles
       requestBody:
         description: Signing Profile UUIDs
