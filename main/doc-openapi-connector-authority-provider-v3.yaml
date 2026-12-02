@@ -1172,11 +1172,9 @@ paths:
           description: Connector declines the operation (ErrorCode.OPERATION_NOT_SUPPORTED)
             — Core treats the authority as issuing X.509 only
           content:
-            application/json:
+            application/problem+json:
               schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/SupportedCertificateTypeDtoV3"
+                $ref: "#/components/schemas/ProblemDetailExtended"
         "401":
           description: Unauthorized
           content:
