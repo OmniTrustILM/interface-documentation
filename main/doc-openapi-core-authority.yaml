@@ -2363,7 +2363,6 @@ components:
       - notification
       - secret
       - signatureFormatting
-      - contentSigningFormatting
     ConnectorInterfaceDto:
       type: object
       description: "An interface a connector implements: its code, its version, and\
@@ -2404,6 +2403,7 @@ components:
       - secretVersioning
       - secretRotation
       - timestamping
+      - contentSigning
       - certificateRegistration
       - certificateStatusPolling
       - certificateRequestStructured

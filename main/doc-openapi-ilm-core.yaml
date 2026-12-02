@@ -29098,10 +29098,9 @@ paths:
       summary: Get formatting attribute descriptors from a Signature Formatting Provider
       description: Queries the Signature Formatting Provider for its available formatting
         attribute descriptors with connector default values. Serves the timestamping
-        workflow only. Content-signing formatting attributes are declared per operation
-        under the Content Signing Formatting contract and are not returned here. The
-        signingProfileUuid parameter is used for authorization only and does not affect
-        the returned descriptors.
+        workflow; listSignatureFormattingConnectorContentSigningAttributes serves
+        content signing. The signingProfileUuid parameter is used for authorization
+        only and does not affect the returned descriptors.
       operationId: listSignatureFormattingConnectorAttributes
       parameters:
       - name: connectorUuid
@@ -29218,23 +29217,21 @@ paths:
                 $ref: "#/components/schemas/AuthenticationServiceExceptionDto"
         "500":
           description: Internal Server Error
-  /v1/signingProfiles/signatureFormattingConnectors/{connectorUuid}/contentSigningFormattingAttributes:
+  /v1/signingProfiles/signatureFormattingConnectors/{connectorUuid}/contentSigningAttributes:
     get:
       tags:
       - Signing Profile Management
-      summary: Get content signing formatting attribute descriptors from a Signature
-        Formatting Provider
+      summary: List content-signing attribute descriptors
       description: "Returns the formatting attribute descriptors a content-signing\
         \ Signing Profile can reach, merged by name across operations and split into\
         \ profile attributes and request attributes, with the connector's default\
         \ values. A request attribute's `properties.group` names its permission group,\
-        \ which the Signing Profile's `allowedRequestAttributes` may list. family\
-        \ and level together name the workflow the Signing Profile will run, and the\
-        \ connector must be able to serve it; the descriptor set follows from level,\
-        \ so family does not narrow the returned descriptors. The signingProfileUuid\
-        \ parameter is used for authorization only and does not affect the returned\
-        \ descriptors."
-      operationId: listContentSigningFormattingConnectorAttributes
+        \ which the Signing Profile's `allowedRequestAttributes` may list. Core asks\
+        \ the connector for the descriptors of the given family and merges those of\
+        \ every operation the given level reaches. The connector must serve that family\
+        \ up to that level. The signingProfileUuid parameter is used for authorization\
+        \ only and does not affect the returned descriptors."
+      operationId: listSignatureFormattingConnectorContentSigningAttributes
       parameters:
       - name: connectorUuid
         in: path
@@ -29283,7 +29280,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ContentSigningFormattingAttributes"
+                $ref: "#/components/schemas/SignatureFormattingAttributes"
         "400":
           description: Bad Request
           content:
@@ -37838,7 +37835,6 @@ components:
       - notification
       - secret
       - signatureFormatting
-      - contentSigningFormatting
     ConnectorInterfaceDto:
       type: object
       description: "An interface a connector implements: its code, its version, and\
@@ -37952,6 +37948,7 @@ components:
       - secretVersioning
       - secretRotation
       - timestamping
+      - contentSigning
       - certificateRegistration
       - certificateStatusPolling
       - certificateRequestStructured
@@ -40721,7 +40718,8 @@ components:
           description: "Values of the Signature Formatting Provider's profile attributes\
             \ and request attributes, which control DTBS construction for the content-signing\
             \ workflow; a request attribute's value here is the one a signing request\
-            \ inherits. Must be omitted for delegated signing."
+            \ inherits; every required attribute, request attributes included, must\
+            \ have a value here. Must be omitted for delegated signing."
           items:
             $ref: "#/components/schemas/RequestAttribute"
         family:
@@ -47352,10 +47350,11 @@ components:
           description: Interfaces supported and implemented by the connector
           items:
             $ref: "#/components/schemas/ConnectorInterfaceInfo"
-        contentSigningDeclaration:
-          $ref: "#/components/schemas/ContentSigningDeclaration"
-          description: Content-signing families the connector declares; present when
-            it implements the contentSigningFormatting interface
+        signatureFormattingDeclaration:
+          $ref: "#/components/schemas/SignatureFormattingDeclaration"
+          description: Signature families the connector declares; present when it
+            implements the signatureFormatting v2 interface with the contentSigning
+            feature
       required:
       - interfaces
       - version
@@ -47400,19 +47399,6 @@ components:
       required:
       - code
       - version
-    ContentSigningDeclaration:
-      type: object
-      description: "Declaration of families served by a content-signing formatting\
-        \ connector; an object, so it can gain connector-wide facts without a break"
-      properties:
-        families:
-          type: array
-          description: "Families the connector serves, each with a unique code"
-          items:
-            $ref: "#/components/schemas/SignatureFamilyDeclaration"
-          minItems: 1
-      required:
-      - families
     DocumentTransferMode:
       type: string
       enum:
@@ -47504,6 +47490,19 @@ components:
       - label
       - levels
       - transferModes
+    SignatureFormattingDeclaration:
+      type: object
+      description: "Declaration of families served by a signature formatting connector;\
+        \ an object, so it can gain connector-wide facts without a break"
+      properties:
+        families:
+          type: array
+          description: "Families the connector serves, each with a unique code"
+          items:
+            $ref: "#/components/schemas/SignatureFamilyDeclaration"
+          minItems: 1
+      required:
+      - families
     SignatureLevelDeclaration:
       type: object
       description: "Level a family reaches, with the name the family gives it"
@@ -54636,10 +54635,12 @@ components:
       - signingTime
       - timestampTokenSerialNumbers
       - uuid
-    ContentSigningFormattingAttributes:
+    SignatureFormattingAttributes:
       type: object
-      description: "Attribute definitions of content-signing formatting, split by\
-        \ whether a signing request may set them"
+      description: "Formatting attribute definitions as a pair of lists, split by\
+        \ whether a signing request may set them; no attribute's `properties.group`\
+        \ may start with `__`, the prefix the platform reserves for its own attribute\
+        \ groups"
       properties:
         profileAttributes:
           type: array

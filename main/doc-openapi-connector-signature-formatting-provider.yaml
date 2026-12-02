@@ -2,6 +2,7 @@ openapi: 3.1.0
 info:
   title: Signature Formatting Provider API
   description: REST API for implementations of custom Signature Formatting Provider
+    for timestamping
   contact:
     name: ILM
     url: https://www.otilm.com
@@ -110,12 +111,6 @@ tags:
 - name: Connector Attributes v2
   description: Attribute-definition registry and stateless callback surface for NG
     connectors.
-- name: Signature Formatting Provider
-  description: Signature Formatting Provider API defines operations for protocol-specific
-    formatting of digital signing requests. The provider is stateless and handles
-    the conversion between raw signing material and protocol-specific formats (e.g.
-    TSA TimeStampToken). It serves the timestamping workflow; AdES content-signature
-    formatting is served by the Content Signing Formatting contract at /v1/signatureProvider/contentSigning.
 - name: Health check v2
   description: "Connector Health check API. Connector returns own status and in some\
     \ cases can return status of components on which it depends like database, HSM\
@@ -127,6 +122,12 @@ tags:
     \ interface, this is validated by the core. You can also implement helper end\
     \ points that are used for callbacks and other relevant operations specific to\
     \ implementation."
+- name: Signature Formatting Provider
+  description: Signature Formatting Provider API defines operations for protocol-specific
+    formatting of digital signing requests. The provider is stateless and handles
+    the conversion between raw signing material and protocol-specific formats (e.g.
+    TSA TimeStampToken). It serves the timestamping workflow; the signatureFormatting
+    v2 contract under /v2/signatureProvider serves content signing.
 paths:
   /v2/attributes/callback:
     post:
@@ -966,7 +967,6 @@ components:
       - notification
       - secret
       - signatureFormatting
-      - contentSigningFormatting
     CredentialAttributeContentData:
       type: object
       properties:
@@ -2139,12 +2139,14 @@ components:
       - OPERATION_PAST_POINT_OF_NO_RETURN
       - OPERATION_NOT_TRACKED
       - ATTRIBUTE_DEFINITION_NOT_FOUND
+      - PARAMETER_UNSUPPORTED
       - DOCUMENT_MALFORMED
       - SIGNATURE_NOT_FOUND
-      - PARAMETER_UNSUPPORTED
       - SIGNATURE_PLACEMENT_REJECTED
       - DOCUMENT_SIGNING_FORBIDDEN
       - ATTRIBUTES_REJECTED
+      - SIGNATURE_LEVEL_NOT_REACHED
+      - VALIDATION_MATERIAL_UNAVAILABLE
       - CONTEXT_MISMATCH
       - CSR_MALFORMED
       - REVOCATION_NOT_ALLOWED
@@ -3389,6 +3391,7 @@ components:
       - secretVersioning
       - secretRotation
       - timestamping
+      - contentSigning
       - certificateRegistration
       - certificateStatusPolling
       - certificateRequestStructured

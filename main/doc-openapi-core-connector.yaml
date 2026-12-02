@@ -4312,7 +4312,6 @@ components:
       - notification
       - secret
       - signatureFormatting
-      - contentSigningFormatting
     ConnectorInterfaceDto:
       type: object
       description: "An interface a connector implements: its code, its version, and\
@@ -4426,6 +4425,7 @@ components:
       - secretVersioning
       - secretRotation
       - timestamping
+      - contentSigning
       - certificateRegistration
       - certificateStatusPolling
       - certificateRequestStructured
@@ -4762,10 +4762,11 @@ components:
           description: Interfaces supported and implemented by the connector
           items:
             $ref: "#/components/schemas/ConnectorInterfaceInfo"
-        contentSigningDeclaration:
-          $ref: "#/components/schemas/ContentSigningDeclaration"
-          description: Content-signing families the connector declares; present when
-            it implements the contentSigningFormatting interface
+        signatureFormattingDeclaration:
+          $ref: "#/components/schemas/SignatureFormattingDeclaration"
+          description: Signature families the connector declares; present when it
+            implements the signatureFormatting v2 interface with the contentSigning
+            feature
       required:
       - interfaces
       - version
@@ -4810,19 +4811,6 @@ components:
       required:
       - code
       - version
-    ContentSigningDeclaration:
-      type: object
-      description: "Declaration of families served by a content-signing formatting\
-        \ connector; an object, so it can gain connector-wide facts without a break"
-      properties:
-        families:
-          type: array
-          description: "Families the connector serves, each with a unique code"
-          items:
-            $ref: "#/components/schemas/SignatureFamilyDeclaration"
-          minItems: 1
-      required:
-      - families
     DocumentTransferMode:
       type: string
       enum:
@@ -4914,6 +4902,19 @@ components:
       - label
       - levels
       - transferModes
+    SignatureFormattingDeclaration:
+      type: object
+      description: "Declaration of families served by a signature formatting connector;\
+        \ an object, so it can gain connector-wide facts without a break"
+      properties:
+        families:
+          type: array
+          description: "Families the connector serves, each with a unique code"
+          items:
+            $ref: "#/components/schemas/SignatureFamilyDeclaration"
+          minItems: 1
+      required:
+      - families
     SignatureLevel:
       type: string
       description: "Level a signature has reached, ordered from SIGNED up to ARCHIVAL\
