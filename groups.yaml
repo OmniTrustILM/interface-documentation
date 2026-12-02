@@ -622,6 +622,7 @@ groups:
     description: REST API for managing Trusted Certificates in the platform
     interfaces:
       - com.otilm.api.interfaces.core.web.TrustedCertificateController
+      - com.otilm.api.interfaces.core.web.v2.TrustedCertificateController
 
   - id: doc-openapi-core-tsp-profile
     groupName: core-tsp-profile
@@ -733,6 +734,7 @@ groups:
       - com.otilm.api.interfaces.core.web.v2.ComplianceProfileController
       - com.otilm.api.interfaces.core.web.v2.ConnectorController
       - com.otilm.api.interfaces.core.web.v2.OAuth2LoginController
+      - com.otilm.api.interfaces.core.web.v2.TrustedCertificateController
 
   - id: doc-openapi-messaging-time-quality
     groupName: messaging-time-quality
