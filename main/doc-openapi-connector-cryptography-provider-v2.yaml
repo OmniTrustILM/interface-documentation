@@ -5821,6 +5821,16 @@ components:
           examples:
           - "0"
           minLength: 1
+        createKeyAttributes:
+          type: array
+          description: "Values of the connector's own create-key attributes, describing\
+            \ the key as the token holds it. A value may fall outside the options\
+            \ the create form offers. Each value must carry the UUID and name under\
+            \ which the connector's attribute registry (`GET /v2/attributes`) publishes\
+            \ its definition. The connector must not list unreadable attributes, platform-reserved\
+            \ attributes and attributes of `secret`, `credential` or `resource` content."
+          items:
+            $ref: "#/components/schemas/RequestAttribute"
       required:
       - identifier
       - status
