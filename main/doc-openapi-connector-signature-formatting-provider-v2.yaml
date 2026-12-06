@@ -507,7 +507,7 @@ paths:
             - `DOCUMENT_MALFORMED` — the document or token cannot be parsed.
             - `DOCUMENT_SIGNING_FORBIDDEN` — the document's permissions forbid adding the timestamp.
             - `CONTEXT_MISMATCH` — the token covers an imprint other than the one this document produces.
-            - `PARAMETER_UNSUPPORTED` — the requested family or detachedContent is unsupported by the connector.
+            - `PARAMETER_UNSUPPORTED` — the requested family or detachedContent is unsupported by the connector, or the family declares `timestampSignatureAlgorithms` and the token is signed under an algorithm outside them.
             - `VALIDATION_FAILED` — the body is readable but breaks a field rule, such as an absent or malformed family.
           content:
             application/problem+json:
@@ -571,7 +571,7 @@ paths:
             - `SIGNATURE_LEVEL_NOT_REACHED` — the signature is below LONG_TERM level.
             - `DOCUMENT_MALFORMED` — the document or token cannot be parsed.
             - `CONTEXT_MISMATCH` — the token covers an imprint other than the one this document produces.
-            - `PARAMETER_UNSUPPORTED` — the requested family or detachedContent is unsupported by the connector, or the connector does not declare ARCHIVAL for the family.
+            - `PARAMETER_UNSUPPORTED` — the requested family or detachedContent is unsupported by the connector, the connector does not declare ARCHIVAL for the family, or the family declares `timestampSignatureAlgorithms` and the token is signed under an algorithm outside them.
             - `VALIDATION_FAILED` — the body is readable but breaks a field rule, such as an absent or malformed family.
           content:
             application/problem+json:
@@ -4456,6 +4456,26 @@ components:
             \ when the family accepts every algorithm the platform can sign with"
           items:
             $ref: "#/components/schemas/SignatureAlgorithm"
+          maxItems: 2147483647
+          minItems: 1
+          uniqueItems: true
+        timestampSignatureAlgorithms:
+          type: array
+          description: Supported signature algorithms for timestamp tokens which the
+            family embeds. Absent when the family leaves them unspecified.
+          items:
+            $ref: "#/components/schemas/SignatureAlgorithm"
+          maxItems: 2147483647
+          minItems: 1
+          uniqueItems: true
+        timestampImprintDigestAlgorithms:
+          type: array
+          description: "Digest algorithms the family uses for timestamp imprints.\
+            \ The family must list exactly the digests it may use, as a timestamp\
+            \ source must accept each of them. Absent when the family leaves them\
+            \ unspecified."
+          items:
+            $ref: "#/components/schemas/DigestAlgorithm"
           maxItems: 2147483647
           minItems: 1
           uniqueItems: true

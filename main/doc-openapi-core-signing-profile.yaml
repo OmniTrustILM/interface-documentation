@@ -5264,6 +5264,26 @@ components:
           maxItems: 2147483647
           minItems: 1
           uniqueItems: true
+        timestampSignatureAlgorithms:
+          type: array
+          description: Supported signature algorithms for timestamp tokens which the
+            family embeds. Absent when the family leaves them unspecified.
+          items:
+            $ref: "#/components/schemas/SignatureAlgorithm"
+          maxItems: 2147483647
+          minItems: 1
+          uniqueItems: true
+        timestampImprintDigestAlgorithms:
+          type: array
+          description: "Digest algorithms the family uses for timestamp imprints.\
+            \ The family must list exactly the digests it may use, as a timestamp\
+            \ source must accept each of them. Absent when the family leaves them\
+            \ unspecified."
+          items:
+            $ref: "#/components/schemas/DigestAlgorithm"
+          maxItems: 2147483647
+          minItems: 1
+          uniqueItems: true
       required:
       - code
       - label
