@@ -3358,6 +3358,7 @@ components:
       - DiscoveryWindowMode
       - CertificateProtocol
       - CertificateSubjectType
+      - CvcTerminalType
       - CertificateKeyUsage
       - CertificateRelationType
       - RenewalWindowSource

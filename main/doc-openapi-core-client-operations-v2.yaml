@@ -3926,10 +3926,22 @@ components:
             \ are defined for: 0.4.0.127.0.7.3.1.2.1 inspection system, 0.4.0.127.0.7.3.1.2.2\
             \ authentication terminal, 0.4.0.127.0.7.3.1.2.3 signature terminal. The\
             \ bits of the access rights mean different things for each"
+        terminalTypeName:
+          type: string
+          description: "Name of the terminal type: Inspection system, Authentication\
+            \ terminal or Signature terminal. Absent for a terminal type this platform\
+            \ does not know"
         accessRights:
           type: string
           description: "Access rights of the certificate holder as the certificate\
             \ states them, hexadecimal"
+        accessRightNames:
+          type: array
+          description: "The rights the access rights grant, by name. Absent for a\
+            \ terminal type this platform does not know; a bit with no defined meaning\
+            \ is not listed"
+          items:
+            type: string
         effectiveDate:
           type: string
           format: date
