@@ -1210,13 +1210,13 @@ paths:
       summary: List content-signing attribute descriptors
       description: "Returns the formatting attribute descriptors a content-signing\
         \ Signing Profile can reach, merged by name across operations and split into\
-        \ profile attributes and request attributes, with the connector's default\
-        \ values. A request attribute's `properties.group` names its permission group,\
-        \ which the Signing Profile's `allowedRequestAttributes` may list. Core asks\
-        \ the connector for the descriptors of the given family and merges those of\
-        \ every operation the given level reaches. The connector must serve that family\
-        \ up to that level. The signingProfileUuid parameter is used for authorization\
-        \ only and does not affect the returned descriptors."
+        \ signing profile attributes and signing request attributes, with the connector's\
+        \ default values. A signing request attribute's `properties.group` names its\
+        \ permission group, which the Signing Profile's `allowedSigningRequestAttributes`\
+        \ may list. Core asks the connector for the descriptors of the given family\
+        \ and merges those of every operation the given level reaches. The connector\
+        \ must serve that family up to that level. The signingProfileUuid parameter\
+        \ is used for authorization only and does not affect the returned descriptors."
       operationId: listSignatureFormattingConnectorContentSigningAttributes
       parameters:
       - name: connectorUuid
@@ -1741,11 +1741,12 @@ components:
             signing; must be omitted for delegated signing.
         signatureFormattingConnectorAttributes:
           type: array
-          description: "Values of the Signature Formatting Provider's profile attributes\
-            \ and request attributes, which control DTBS construction for the content-signing\
-            \ workflow; a request attribute's value here is the one a signing request\
-            \ inherits; every required attribute, request attributes included, must\
-            \ have a value here. Must be omitted for delegated signing."
+          description: "Values of the Signature Formatting Provider's signing profile\
+            \ attributes and signing request attributes, which control DTBS construction\
+            \ for the content-signing workflow. A signing request attribute's value\
+            \ here is the one a signing request inherits. Every required attribute,\
+            \ signing request attributes included, must have a value here. Must be\
+            \ omitted for delegated signing."
           items:
             $ref: "#/components/schemas/RequestAttribute"
         family:
@@ -1783,13 +1784,13 @@ components:
             minLength: 1
             pattern: "^([01]\\.(\\d|[1-3]\\d)|2\\.(0|[1-9]\\d*))(\\.(0|[1-9]\\d*)){0,49}$"
           uniqueItems: true
-        allowedRequestAttributes:
+        allowedSigningRequestAttributes:
           type: array
-          description: "Names of the request-attribute groups and ungrouped request\
-            \ attributes a signing request may set, each declared by the formatting\
-            \ connector; a request setting any other request attribute is refused,\
-            \ even when its value matches the profile value. Empty allows none; must\
-            \ be omitted for delegated signing."
+          description: "Names of the signing request attribute groups and ungrouped\
+            \ signing request attributes which a signing request may set, each declared\
+            \ by the formatting connector. A request setting any other signing request\
+            \ attribute is refused, even when its value matches the profile value.\
+            \ Empty allows none; must be omitted for delegated signing."
           items:
             type: string
             minLength: 1
@@ -3357,10 +3358,11 @@ components:
             null for delegated signing.
         signatureFormattingConnectorAttributes:
           type: array
-          description: "Values of the Signature Formatting Provider's profile attributes\
-            \ and request attributes, which control DTBS construction for the content-signing\
-            \ workflow; a request attribute's value here is the one a signing request\
-            \ inherits. Applicable only when ILM-managed signing is used."
+          description: "Values of the Signature Formatting Provider's signing profile\
+            \ attributes and signing request attributes, which control DTBS construction\
+            \ for the content-signing workflow. A signing request attribute's value\
+            \ here is the one a signing request inherits. Applicable only when ILM-managed\
+            \ signing is used."
           items:
             $ref: "#/components/schemas/ResponseAttribute"
         family:
@@ -3392,12 +3394,13 @@ components:
           items:
             type: string
           uniqueItems: true
-        allowedRequestAttributes:
+        allowedSigningRequestAttributes:
           type: array
-          description: "Names of the request-attribute groups and ungrouped request\
-            \ attributes a signing request may set; a request setting any other request\
-            \ attribute is refused, even when its value matches the profile value.\
-            \ Empty allows none and is always empty for delegated signing."
+          description: "Names of the signing request attribute groups and ungrouped\
+            \ signing request attributes which a signing request may set. A request\
+            \ setting any other signing request attribute is refused, even when its\
+            \ value matches the profile value. Empty allows none and is always empty\
+            \ for delegated signing."
           items:
             type: string
           uniqueItems: true
@@ -5311,13 +5314,13 @@ components:
         \ may start with `__`, the prefix the platform reserves for its own attribute\
         \ groups"
       properties:
-        profileAttributes:
+        signingProfileAttributes:
           type: array
           description: Definitions of the attributes the operator alone sets on the
             Signing Profile
           items:
             $ref: "#/components/schemas/BaseAttributeDto"
-        requestAttributes:
+        signingRequestAttributes:
           type: array
           description: Definitions of the data attributes a signing request may override
             where the Signing Profile allows it; `properties.group` names each attribute's
@@ -5325,8 +5328,8 @@ components:
           items:
             $ref: "#/components/schemas/BaseAttributeDto"
       required:
-      - profileAttributes
-      - requestAttributes
+      - signingProfileAttributes
+      - signingRequestAttributes
     FilterFieldType:
       type: string
       enum:

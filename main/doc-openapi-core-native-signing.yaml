@@ -168,8 +168,8 @@ paths:
             \ the transfer mode, the request body violates a field validation rule,\
             \ the request carries more items than the platform's items-per-request\
             \ cap, `digestAlgorithm` differs from the digest the Signing Profile's\
-            \ signature algorithm commits to, the Signing Profile refuses a request\
-            \ attribute, or the formatting connector refuses a document"
+            \ signature algorithm commits to, the Signing Profile refuses a signing\
+            \ request attribute, or the formatting connector refuses a document"
           content:
             application/json:
               schema:
@@ -1750,12 +1750,12 @@ components:
           items:
             $ref: "#/components/schemas/SignDocumentItem"
           minItems: 1
-        requestAttributes:
+        signingRequestAttributes:
           type: array
-          description: "Values the request sets for request attributes, each allowed\
-            \ by the Signing Profile; the formatting connector merges them over the\
-            \ profile's values. Each value takes the version of its attribute definition.\
-            \ Absent means none."
+          description: "Signing request attribute values set by the request, each\
+            \ attribute allowed by the Signing Profile. The formatting connector merges\
+            \ them over the profile's values. Each value takes the version of its\
+            \ attribute definition. Absent means none."
           items:
             $ref: "#/components/schemas/RequestAttribute"
       required:
