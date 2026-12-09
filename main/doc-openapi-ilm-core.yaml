@@ -41123,9 +41123,7 @@ components:
       - uuid
     ContentSigningWorkflowRequestDto:
       type: object
-      description: Content signing workflow configuration request. The validation
-        material that LONG_TERM and ARCHIVAL embed is fetched by the Signature Formatting
-        Provider and needs no configuration here.
+      description: Content signing workflow configuration request
       properties:
         type:
           $ref: "#/components/schemas/SigningWorkflowType"
@@ -41162,10 +41160,9 @@ components:
             \ for ILM-managed signing; must be omitted for delegated signing."
         timestampSource:
           $ref: "#/components/schemas/TimestampSourceRequestDto"
-          description: "Source of the timestamps embedded at level TIMESTAMPED and\
-            \ above. Required when level is TIMESTAMPED or higher, and must be omitted\
-            \ when level is SIGNED, which embeds no timestamp. Must be omitted for\
-            \ delegated signing."
+          description: "Source of the timestamps embedded at level TIMESTAMPED. Required\
+            \ when level is TIMESTAMPED, and must be omitted when level is SIGNED,\
+            \ which embeds no timestamp. Must be omitted for delegated signing."
         requireNonRepudiation:
           type: boolean
           description: "Demand the nonRepudiation key-usage bit specifically, for\
@@ -41339,13 +41336,11 @@ components:
       - type
     SignatureLevel:
       type: string
-      description: "Level a signature has reached, ordered from SIGNED up to ARCHIVAL\
-        \ with each level containing the one before it"
+      description: "Signature level, ordered from SIGNED up to TIMESTAMPED with each\
+        \ level containing the one before it"
       enum:
       - signed
       - timestamped
-      - long_term
-      - archival
     SigningProfileRequestDto:
       type: object
       description: Request to create or update a Signing Profile
@@ -41669,9 +41664,7 @@ components:
       - revoked
     ContentSigningWorkflowDto:
       type: object
-      description: Content signing workflow configuration. The validation material
-        that LONG_TERM and ARCHIVAL embed is fetched by the Signature Formatting Provider
-        and is not configured here.
+      description: Content signing workflow configuration
       properties:
         type:
           $ref: "#/components/schemas/SigningWorkflowType"
@@ -41704,8 +41697,8 @@ components:
             Present only when ILM-managed signing is used; null for delegated signing.
         timestampSource:
           $ref: "#/components/schemas/TimestampSourceDto"
-          description: Source of the timestamps embedded at level TIMESTAMPED and
-            above. Set when level is TIMESTAMPED or higher.
+          description: Source of the timestamps embedded at level TIMESTAMPED. Set
+            when level is TIMESTAMPED.
         requireNonRepudiation:
           type: boolean
           default: false
