@@ -3305,7 +3305,7 @@ components:
             $ref: "#/components/schemas/MetadataAttribute"
         certificateType:
           $ref: "#/components/schemas/CertificateType"
-          default: X509
+          default: X.509
           description: Type of the Certificate
         withKey:
           type: boolean
@@ -3387,7 +3387,7 @@ components:
           description: Base64-encoded Certificate
         certificateType:
           $ref: "#/components/schemas/CertificateType"
-          default: X509
+          default: X.509
           description: Type of the Certificate
         locationAttributes:
           type: array

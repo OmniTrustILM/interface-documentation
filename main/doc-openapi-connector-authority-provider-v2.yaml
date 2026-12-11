@@ -3181,7 +3181,7 @@ components:
             $ref: "#/components/schemas/MetadataAttribute"
         certificateType:
           $ref: "#/components/schemas/CertificateType"
-          default: X509
+          default: X.509
           description: Type of the Certificate
     CertificateSignRequestDto:
       type: object

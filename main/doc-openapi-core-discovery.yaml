@@ -3565,8 +3565,13 @@ components:
           $ref: "#/components/schemas/Resource"
         certificateData:
           type: string
-          description: Base64-encoded certificate data (DER)
+          description: "Base64-encoded certificate in its type's binary encoding:\
+            \ DER for X.509, TR-03110 for CVC."
           minLength: 1
+        certificateType:
+          $ref: "#/components/schemas/CertificateType"
+          default: X.509
+          description: Type of the discovered certificate. An absent type means X.509.
       required:
       - certificateData
       - resource
@@ -3915,7 +3920,8 @@ components:
           description: Certificate common name
         serialNumber:
           type: string
-          description: Certificate Serial Number
+          description: "Certificate identifier: the serial number for X.509 or the\
+            \ holder reference for CVC."
         issuerCommonName:
           type: string
           description: Issuer common name
@@ -3946,8 +3952,12 @@ components:
           description: "A reason recorded against the certificate, not necessarily\
             \ a failure: an imported certificate can carry one (its keys not all associated),\
             \ and so can one never attempted."
+        certificateType:
+          $ref: "#/components/schemas/CertificateType"
+          description: Type of the discovered certificate
       required:
       - certificateContent
+      - certificateType
       - commonName
       - fingerprint
       - issuerCommonName

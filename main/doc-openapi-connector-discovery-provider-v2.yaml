@@ -2915,8 +2915,13 @@ components:
           $ref: "#/components/schemas/Resource"
         certificateData:
           type: string
-          description: Base64-encoded certificate data (DER)
+          description: "Base64-encoded certificate in its type's binary encoding:\
+            \ DER for X.509, TR-03110 for CVC."
           minLength: 1
+        certificateType:
+          $ref: "#/components/schemas/CertificateType"
+          default: X.509
+          description: Type of the discovered certificate. An absent type means X.509.
       required:
       - certificateData
       - resource

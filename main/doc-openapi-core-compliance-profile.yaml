@@ -2639,7 +2639,7 @@ components:
           $ref: "#/components/schemas/CertificateType"
           description: Certificate type for the rule
           examples:
-          - X509
+          - X.509
         attributes:
           type: array
           description: List of attributes for the rule
@@ -2853,7 +2853,7 @@ components:
           $ref: "#/components/schemas/CertificateType"
           description: Certificate type for the rule
           examples:
-          - X509
+          - X.509
         attributes:
           type: array
           description: Attributes of the rule
@@ -2996,7 +2996,7 @@ components:
           $ref: "#/components/schemas/CertificateType"
           description: Type of the certificate to which this rule can be applied
           examples:
-          - X509
+          - X.509
         attributes:
           type: array
           description: Rule attributes

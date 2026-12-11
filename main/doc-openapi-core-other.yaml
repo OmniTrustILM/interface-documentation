@@ -6577,7 +6577,7 @@ components:
           type: string
           description: Enum item code
           examples:
-          - X509
+          - X.509
         label:
           type: string
           description: Enum item display label
