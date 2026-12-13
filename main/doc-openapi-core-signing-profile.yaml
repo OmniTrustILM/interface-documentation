@@ -1211,12 +1211,14 @@ paths:
       description: "Returns the formatting attribute descriptors a content-signing\
         \ Signing Profile can reach, merged by name across operations and split into\
         \ signing profile attributes and signing request attributes, with the connector's\
-        \ default values. A signing request attribute's `properties.group` names its\
-        \ permission group, which the Signing Profile's `allowedSigningRequestAttributes`\
-        \ may list. Core asks the connector for the descriptors of the given family\
-        \ and merges those of every operation the given level reaches. The connector\
-        \ must serve that family up to that level. The signingProfileUuid parameter\
-        \ is used for authorization only and does not affect the returned descriptors."
+        \ default values. A signing request attribute may name its permission group\
+        \ in the optional `properties.group`. The Signing Profile's `allowedSigningRequestAttributes`\
+        \ may list that group, which allows every signing request attribute in it,\
+        \ or the attribute's own name, which allows that attribute alone. Core asks\
+        \ the connector for the descriptors of the given family and merges those of\
+        \ every operation the given level reaches. The connector must serve that family\
+        \ up to that level. The signingProfileUuid parameter is used for authorization\
+        \ only and does not affect the returned descriptors."
       operationId: listSignatureFormattingConnectorContentSigningAttributes
       parameters:
       - name: connectorUuid
@@ -1783,11 +1785,13 @@ components:
           uniqueItems: true
         allowedSigningRequestAttributes:
           type: array
-          description: "Names of the signing request attribute groups and ungrouped\
-            \ signing request attributes which a signing request may set, each declared\
-            \ by the formatting connector. A request setting any other signing request\
-            \ attribute is refused, even when its value matches the profile value.\
-            \ Empty allows none; must be omitted for delegated signing."
+          description: "Names of the permission groups and signing request attributes\
+            \ the Signing Profile allows, each declared by the formatting connector.\
+            \ A group name from `properties.group` allows a signing request to set\
+            \ every signing request attribute in that group, and an attribute name\
+            \ allows it to set that attribute alone. A request setting any other signing\
+            \ request attribute is refused, even when its value matches the profile\
+            \ value. Empty allows none; must be omitted for delegated signing."
           items:
             type: string
             minLength: 1
@@ -3389,8 +3393,10 @@ components:
           uniqueItems: true
         allowedSigningRequestAttributes:
           type: array
-          description: "Names of the signing request attribute groups and ungrouped\
-            \ signing request attributes which a signing request may set. A request\
+          description: "Names of the permission groups and signing request attributes\
+            \ the Signing Profile allows. A group name from `properties.group` allows\
+            \ a signing request to set every signing request attribute in that group,\
+            \ and an attribute name allows it to set that attribute alone. A request\
             \ setting any other signing request attribute is refused, even when its\
             \ value matches the profile value. Empty allows none and is always empty\
             \ for delegated signing."
@@ -5316,8 +5322,8 @@ components:
         signingRequestAttributes:
           type: array
           description: Definitions of the data attributes a signing request may override
-            where the Signing Profile allows it; `properties.group` names each attribute's
-            permission group
+            when the Signing Profile's `allowedSigningRequestAttributes` names the
+            attribute or its permission group from `properties.group`
           items:
             $ref: "#/components/schemas/BaseAttributeDto"
       required:
