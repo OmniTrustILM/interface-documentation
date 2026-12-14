@@ -940,7 +940,8 @@ components:
         frequency:
           type: string
           format: duration
-          description: Frequency of repeated notification
+          description: "Frequency of repeated notification, a positive number of whole\
+            \ days and hours"
           example: P1DT12H
         repetitions:
           type: integer
@@ -2550,7 +2551,8 @@ components:
         frequency:
           type: string
           format: duration
-          description: Frequency of repeated notification
+          description: "Frequency of repeated notification, a positive number of whole\
+            \ days and hours"
           example: P1DT12H
         repetitions:
           type: integer
