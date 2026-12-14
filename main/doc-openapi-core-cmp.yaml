@@ -898,6 +898,10 @@ components:
       - X.509
       - SSH
       - CVC
+      x-enumDescriptions:
+        X.509: '**X.509**'
+        SSH: '**SSH**'
+        CVC: "**CVC**. Card verifiable certificate, BSI TR-03110 Part 3"
     CmpProfileEditRequestDto:
       type: object
       properties:
@@ -970,6 +974,11 @@ components:
           - v2
           - v2_3gpp
           - v3
+          x-enumDescriptions:
+            v2: '**CMPv2**. Implementation of RFC 4210 and RFC 4211 (CMP version 2)'
+            v2_3gpp: '**CMPv2 3GPP**. 3GPP implementation based on CMPv2'
+            v3: "**CMPv3**. Implementation of RFC 9483 (lightweight cmp protocol,\
+              \ CMP version 3)"
       required:
       - name
       - requestProtectionMethod
@@ -1565,6 +1574,9 @@ components:
       enum:
       - none
       - encrypted
+      x-enumDescriptions:
+        none: '**No Protection**. Attribute content is in plain text'
+        encrypted: '**Encrypted**. Attribute content is encrypted by a PBE cipher'
     ProtectionMethod:
       type: string
       enum:
@@ -2288,6 +2300,18 @@ components:
       - failed
       - issued
       - revoked
+      x-enumDescriptions:
+        requested: '**Requested**'
+        rejected: '**Rejected**'
+        pending_approval: '**Pending approval**'
+        pending_issue: '**Pending issue**. Issue action pending (CA approval)'
+        pending_revoke: '**Pending revoke**. Revoke action pending (CA approval)'
+        pending_registration: '**Pending registration**. Registration action pending
+          (CA approval / async)'
+        registered: '**Registered**. Pre-registered; awaiting issue'
+        failed: '**Failed**. Issue action failed'
+        issued: '**Issued**'
+        revoked: '**Revoked**'
     CertificateValidationStatus:
       type: string
       enum:
@@ -2322,6 +2346,11 @@ components:
           - v2
           - v2_3gpp
           - v3
+          x-enumDescriptions:
+            v2: '**CMPv2**. Implementation of RFC 4210 and RFC 4211 (CMP version 2)'
+            v2_3gpp: '**CMPv2 3GPP**. 3GPP implementation based on CMPv2'
+            v3: "**CMPv3**. Implementation of RFC 9483 (lightweight cmp protocol,\
+              \ CMP version 3)"
         description:
           type: string
           description: CMP Profile description
@@ -2523,6 +2552,11 @@ components:
           - v2
           - v2_3gpp
           - v3
+          x-enumDescriptions:
+            v2: '**CMPv2**. Implementation of RFC 4210 and RFC 4211 (CMP version 2)'
+            v2_3gpp: '**CMPv2 3GPP**. 3GPP implementation based on CMPv2'
+            v3: "**CMPv3**. Implementation of RFC 9483 (lightweight cmp protocol,\
+              \ CMP version 3)"
       required:
       - name
       - requestProtectionMethod
@@ -2551,6 +2585,11 @@ components:
           - v2
           - v2_3gpp
           - v3
+          x-enumDescriptions:
+            v2: '**CMPv2**. Implementation of RFC 4210 and RFC 4211 (CMP version 2)'
+            v2_3gpp: '**CMPv2 3GPP**. 3GPP implementation based on CMPv2'
+            v3: "**CMPv3**. Implementation of RFC 9483 (lightweight cmp protocol,\
+              \ CMP version 3)"
         description:
           type: string
           description: CMP Profile description

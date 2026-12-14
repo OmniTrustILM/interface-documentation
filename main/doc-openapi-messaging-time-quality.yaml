@@ -134,6 +134,13 @@ components:
       - none
       - positive
       - negative
+      x-enumDescriptions:
+        none: '**None**. No leap second announced; also set when NTP leap indicators
+          conflict across servers — the conflict is reflected by TimeQualityStatus.DEGRADED'
+        positive: "**Positive**. Positive leap second announced: one second will be\
+          \ inserted at end of day"
+        negative: "**Negative**. Negative leap second announced: one second will be\
+          \ deleted at end of day"
     NtpServerMeasurementResult:
       type: object
       description: Per-server NTP measurement result carried in a time quality result
@@ -226,6 +233,10 @@ components:
       enum:
       - ok
       - degraded
+      x-enumDescriptions:
+        ok: '**OK**. Time quality is within acceptable bounds'
+        degraded: '**Degraded**. Time quality is outside acceptable bounds or sources
+          are unreliable'
     ErrorMessageDto:
       type: object
       properties:

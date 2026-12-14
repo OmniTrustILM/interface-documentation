@@ -1123,6 +1123,10 @@ components:
       - X.509
       - SSH
       - CVC
+      x-enumDescriptions:
+        X.509: '**X.509**'
+        SSH: '**SSH**'
+        CVC: "**CVC**. Card verifiable certificate, BSI TR-03110 Part 3"
     CodeBlockAttributeContentData:
       type: object
       properties:
@@ -1638,6 +1642,28 @@ components:
       - decrypt
       - wrap
       - unwrap
+      x-enumDescriptions:
+        sign: "**Sign**. Allow for signing. Applies to Sign operation. Valid for PGP\
+          \ Key, Private Key"
+        verify: "**Verify**. Allow for signature verification. Applies to Signature\
+          \ Verify and Validate operations. Valid for PGP Key, Certificate and Public\
+          \ Key."
+        encrypt: "**Encrypt**. Allow for encryption. Applies to Encrypt operation.\
+          \ Valid for PGP Key, Private Key, Public Key and Symmetric Key. Encryption\
+          \ for the purpose of wrapping is separate Wrap Key value."
+        decrypt: "**Decrypt**. Allow for decryption. Applies to Decrypt operation.\
+          \ Valid for PGP Key, Private Key, Public Key and Symmetric Key. Decryption\
+          \ for the purpose of unwrapping is separate Unwrap Key value."
+        wrap: "**Wrap key**. Allow for key wrapping. Applies to Get operation when\
+          \ wrapping is required by Wrapping Specification is provided on the object\
+          \ used to Wrap. Valid for PGP Key, Private Key and Symmetric Key. Note:\
+          \ even if the underlying wrapping mechanism is encryption, this value is\
+          \ logically separate."
+        unwrap: "**Unwrap key**. Allow for key unwrapping. Applies to Get operation\
+          \ when unwrapping is required on the object used to Unwrap.  Valid for PGP\
+          \ Key, Private Key, Public Key and Symmetric Key. Not interchangeable with\
+          \ Decrypt. Note: even if the underlying unwrapping mechanism is decryption,\
+          \ this value is logically separate."
     KeyValueSecretContent:
       type: object
       description: Secret representing key-value pairs
@@ -1748,6 +1774,9 @@ components:
       enum:
       - none
       - encrypted
+      x-enumDescriptions:
+        none: '**No Protection**. Attribute content is in plain text'
+        encrypted: '**Encrypted**. Attribute content is encrypted by a PBE cipher'
     RangeAttributeConstraint:
       type: object
       description: Range attribute constraint to specify boundaries for integer value
@@ -2288,6 +2317,21 @@ components:
       - SPHINCS+
       - AES
       - Unknown
+      x-enumDescriptions:
+        RSA: '**RSA**. Rivest–Shamir–Adleman'
+        ECDSA: '**ECDSA**. Elliptic Curve Digital Signature Algorithm'
+        FALCON: '**FALCON**. Fast Fourier lattice-based compact signatures over NTRU'
+        ML-DSA: "**ML-DSA**. Post-quantum Module-Lattice-Based digital signature algorithm\
+          \ standardized by NIST, also known as CRYSTALS-Dilithium"
+        SLH-DSA: "**SLH-DSA**. Post-quantum stateless hash-based digital signature\
+          \ scheme standardized by NIST, also known as SPHINCS+"
+        ML-KEM: "**ML-KEM**. Post-quantum Module-Lattice-Based Key-Encapsulation mechanism\
+          \ and the primary KEM standardized by NIST, also known as CRYSTALS-Kyber"
+        CRYSTALS-Dilithium: '**CRYSTALS-Dilithium**. Post-quantum lattice-based signature
+          scheme'
+        SPHINCS+: '**SPHINCS+**. Post-quantum stateless hash-based signature scheme'
+        AES: '**AES**. Advanced Encryption Standard'
+        Unknown: '**Unknown**. Key algorithm not recognized'
     KeyTransferCapabilityDto:
       type: object
       description: "Availability of key import and export for a token profile, and\

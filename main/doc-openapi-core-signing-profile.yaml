@@ -1679,6 +1679,10 @@ components:
       - X.509
       - SSH
       - CVC
+      x-enumDescriptions:
+        X.509: '**X.509**'
+        SSH: '**SSH**'
+        CVC: "**CVC**. Card verifiable certificate, BSI TR-03110 Part 3"
     CodeBlockAttributeContentData:
       type: object
       properties:
@@ -2072,6 +2076,19 @@ components:
       - SHA3-256
       - SHA3-384
       - SHA3-512
+      x-enumDescriptions:
+        MD5: '**MD5**. Message Digest algorithm'
+        SHA-1: '**SHA-1**. Secure hash algorithm 1'
+        SHA-224: '**SHA-224**. Secure hash algorithm 2 with digest length of 224 bits'
+        SHA-256: '**SHA-256**. Secure hash algorithm 2 with digest length of 256 bits'
+        SHA-384: '**SHA-384**. Secure hash algorithm 2 with digest length of 384 bits'
+        SHA-512: '**SHA-512**. Secure hash algorithm 2 with digest length of 512 bits'
+        SHA3-256: '**SHA3-256**. Secure hash algorithm 3 with digest length of 256
+          bits'
+        SHA3-384: '**SHA3-384**. Secure hash algorithm 3 with digest length of 384
+          bits'
+        SHA3-512: '**SHA3-512**. Secure hash algorithm 3 with digest length of 512
+          bits'
     FileAttributeContentData:
       type: object
       properties:
@@ -2322,6 +2339,11 @@ components:
       enum:
       - static_key
       - one_time_key
+      x-enumDescriptions:
+        static_key: '**Static Key**. Signing uses a pre-existing static certificate
+          and key pair'
+        one_time_key: '**One-Time Key**. Signing uses a freshly issued certificate
+          and key pair per operation'
     ObjectAttributeContentV2:
       type: object
       description: Object attribute content for data with custom structure
@@ -2454,6 +2476,9 @@ components:
       enum:
       - none
       - encrypted
+      x-enumDescriptions:
+        none: '**No Protection**. Attribute content is in plain text'
+        encrypted: '**Encrypted**. Attribute content is encrypted by a PBE cipher'
     RangeAttributeConstraint:
       type: object
       description: Range attribute constraint to specify boundaries for integer value
@@ -2907,6 +2932,10 @@ components:
       enum:
       - signed
       - timestamped
+      x-enumDescriptions:
+        signed: '**Signed**. A baseline signature'
+        timestamped: '**Timestamped**. A signature timestamp proves the signature
+          existed at a point in time'
     SigningProfileRequestDto:
       type: object
       description: Request to create or update a Signing Profile
@@ -2948,6 +2977,13 @@ components:
       - immediate
       - deferred_durable
       - best_effort
+      x-enumDescriptions:
+        immediate: "**Immediate**. Record is written synchronously before the response\
+          \ is returned; highest durability, highest latency"
+        deferred_durable: '**Deferred Durable**. Record is written asynchronously
+          but guaranteed to be persisted; balanced latency and durability'
+        best_effort: '**Best Effort**. Record is written on a best-effort basis with
+          no durability guarantee; lowest latency'
     SigningRecordPolicyRequestDto:
       type: object
       description: Per-profile policy for what to record about each signing operation
@@ -2991,6 +3027,10 @@ components:
       enum:
       - managed
       - delegated
+      x-enumDescriptions:
+        managed: '**Managed Signing**. ILM manages the signing workflow'
+        delegated: '**Delegated Signing**. ILM delegates the signing to an external
+          signing service'
     SigningSchemeRequestInterface:
       type: object
       description: Signing Scheme request configuration dependent on signing scheme
@@ -3010,6 +3050,10 @@ components:
       - content_signing
       - raw_signing
       - timestamping
+      x-enumDescriptions:
+        content_signing: '**Content Signing**. Signing of content'
+        raw_signing: '**Raw Signing**. Signing of raw data'
+        timestamping: '**Timestamping**. Timestamping of data'
     StaticKeyManagedSigningRequestDto:
       type: object
       description: Request to configure managed signing with a static certificate
@@ -3141,6 +3185,9 @@ components:
         \ fields that accompany it"
       enum:
       - internal
+      x-enumDescriptions:
+        internal: "**Internal**. A Timestamping Signing Profile on this platform,\
+          \ invoked in process rather than over TSP"
     TimestampingWorkflowRequestDto:
       type: object
       description: Timestamping workflow configuration request
@@ -3254,6 +3301,15 @@ components:
       - replacement
       - pending
       - link
+      x-enumDescriptions:
+        renewal: '**Renewal**. Successor certificate is renewal of predecessor certificate'
+        rekey: '**Rekey**. Successor certificate is rekey of predecessor certificate'
+        replacement: '**Replacement**. Successor certificate is replacement of predecessor
+          certificate'
+        pending: '**Pending**. The relation type is to be decided after successor
+          certificate is issued'
+        link: "**Link**. Successor certificate is a link certificate of predecessor\
+          \ certificate: it certifies a new key with the key of the predecessor"
     CertificateSimpleDto:
       type: object
       properties:
@@ -3339,6 +3395,18 @@ components:
       - failed
       - issued
       - revoked
+      x-enumDescriptions:
+        requested: '**Requested**'
+        rejected: '**Rejected**'
+        pending_approval: '**Pending approval**'
+        pending_issue: '**Pending issue**. Issue action pending (CA approval)'
+        pending_revoke: '**Pending revoke**. Revoke action pending (CA approval)'
+        pending_registration: '**Pending registration**. Registration action pending
+          (CA approval / async)'
+        registered: '**Registered**. Pre-registered; awaiting issue'
+        failed: '**Failed**. Issue action failed'
+        issued: '**Issued**'
+        revoked: '**Revoked**'
     ContentSigningWorkflowDto:
       type: object
       description: Content signing workflow configuration
@@ -3597,6 +3665,13 @@ components:
       - tsp
       - ilm_native
       - internal_tsa
+      x-enumDescriptions:
+        csc_api: '**CSC API Protocol**. Cloud Signature Consortium API v2'
+        tsp: '**Timestamping Protocol**. Timestamping Protocol based on RFC 3161'
+        ilm_native: '**ILM Native API**. ILM''s own synchronous signing API for server-side
+          integrations'
+        internal_tsa: "**Internal TSA**. In-process timestamp issuance by the signing\
+          \ engine, recorded but never reachable by a client"
     SigningRecordPolicyDto:
       type: object
       description: Effective Signing Record policy on a Signing Profile
@@ -5185,6 +5260,10 @@ components:
       enum:
       - inline
       - digestOnly
+      x-enumDescriptions:
+        inline: '**Inline**. The document travels inline'
+        digestOnly: "**Digest only**. Only the document's digest travels, so the document\
+          \ never enters the platform"
     SignatureAlgorithm:
       type: string
       description: "Signature algorithm, named by its code. It says nothing about\
@@ -5225,6 +5304,44 @@ components:
       - SLH-DSA-SHA2-192F
       - SLH-DSA-SHA2-256S
       - SLH-DSA-SHA2-256F
+      x-enumDescriptions:
+        SHA256withRSA: '**RSASSA-PKCS_v1.5 using SHA256**. RSA signature with SHA-256
+          digest'
+        SHA384withRSA: '**RSASSA-PKCS_v1.5 using SHA384**. RSA signature with SHA-384
+          digest'
+        SHA512withRSA: '**RSASSA-PKCS_v1.5 using SHA512**. RSA signature with SHA-512
+          digest'
+        SHA256withRSAandMGF1: '**RSASSA-PSS using SHA256**. RSA-PSS signature with
+          SHA-256 digest'
+        SHA384withRSAandMGF1: '**RSASSA-PSS using SHA384**. RSA-PSS signature with
+          SHA-384 digest'
+        SHA512withRSAandMGF1: '**RSASSA-PSS using SHA512**. RSA-PSS signature with
+          SHA-512 digest'
+        SHA256withECDSA: '**ECDSA using SHA256**. ECDSA signature with SHA-256 digest'
+        SHA384withECDSA: '**ECDSA using SHA384**. ECDSA signature with SHA-384 digest'
+        SHA512withECDSA: '**ECDSA using SHA512**. ECDSA signature with SHA-512 digest'
+        Ed25519: '**Pure EdDSA with Edwards25519**. Edwards-curve DSA with Curve25519'
+        Ed448: '**Pure EdDSA with Edwards448**. Edwards-curve DSA with Curve448'
+        FALCON-1024: '**FALCON-1024**. Post-quantum FALCON-1024 lattice-based signature
+          scheme'
+        ML-DSA-44: "**ML-DSA-44 (Dilithium)**. Post-quantum Module-Lattice-Based digital\
+          \ signature, NIST FIPS 204 level 2"
+        ML-DSA-65: "**ML-DSA-65 (Dilithium)**. Post-quantum Module-Lattice-Based digital\
+          \ signature, NIST FIPS 204 level 3"
+        ML-DSA-87: "**ML-DSA-87 (Dilithium)**. Post-quantum Module-Lattice-Based digital\
+          \ signature, NIST FIPS 204 level 5"
+        SLH-DSA-SHA2-128S: "**SLH-DSA-SHA2-128S (SPHINCS+)**. Post-quantum stateless\
+          \ hash-based signature, NIST FIPS 205 SHA2-128S"
+        SLH-DSA-SHA2-128F: "**SLH-DSA-SHA2-128F (SPHINCS+)**. Post-quantum stateless\
+          \ hash-based signature, NIST FIPS 205 SHA2-128F"
+        SLH-DSA-SHA2-192S: "**SLH-DSA-SHA2-192S (SPHINCS+)**. Post-quantum stateless\
+          \ hash-based signature, NIST FIPS 205 SHA2-192S"
+        SLH-DSA-SHA2-192F: "**SLH-DSA-SHA2-192F (SPHINCS+)**. Post-quantum stateless\
+          \ hash-based signature, NIST FIPS 205 SHA2-192F"
+        SLH-DSA-SHA2-256S: "**SLH-DSA-SHA2-256S (SPHINCS+)**. Post-quantum stateless\
+          \ hash-based signature, NIST FIPS 205 SHA2-256S"
+        SLH-DSA-SHA2-256F: "**SLH-DSA-SHA2-256F (SPHINCS+)**. Post-quantum stateless\
+          \ hash-based signature, NIST FIPS 205 SHA2-256F"
     SignatureFamilyDeclaration:
       type: object
       description: Signature family a formatting connector serves

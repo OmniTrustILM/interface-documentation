@@ -155,6 +155,10 @@ components:
       - X.509
       - SSH
       - CVC
+      x-enumDescriptions:
+        X.509: '**X.509**'
+        SSH: '**SSH**'
+        CVC: "**CVC**. Card verifiable certificate, BSI TR-03110 Part 3"
     InspectedEntryDto:
       type: object
       description: One entry found in an uploaded file
@@ -255,6 +259,15 @@ components:
       - privateKey
       - secretKey
       - signingRequest
+      x-enumDescriptions:
+        keyPairWithChain: '**Key pair with chain**. A private key together with its
+          certificate and any issuers found alongside it'
+        certificate: '**Certificate**. A certificate with no private key'
+        privateKey: '**Private key**. A private key with no certificate'
+        secretKey: '**Secret key**. A secret key'
+        signingRequest: "**Signing request**. A certificate signing request. It is\
+          \ reported so a caller can see what a file holds, and is not something the\
+          \ certificate import operation takes in."
     InspectionResponseDto:
       type: object
       description: Entries found in an uploaded file
@@ -285,6 +298,21 @@ components:
       - SPHINCS+
       - AES
       - Unknown
+      x-enumDescriptions:
+        RSA: '**RSA**. Rivest–Shamir–Adleman'
+        ECDSA: '**ECDSA**. Elliptic Curve Digital Signature Algorithm'
+        FALCON: '**FALCON**. Fast Fourier lattice-based compact signatures over NTRU'
+        ML-DSA: "**ML-DSA**. Post-quantum Module-Lattice-Based digital signature algorithm\
+          \ standardized by NIST, also known as CRYSTALS-Dilithium"
+        SLH-DSA: "**SLH-DSA**. Post-quantum stateless hash-based digital signature\
+          \ scheme standardized by NIST, also known as SPHINCS+"
+        ML-KEM: "**ML-KEM**. Post-quantum Module-Lattice-Based Key-Encapsulation mechanism\
+          \ and the primary KEM standardized by NIST, also known as CRYSTALS-Kyber"
+        CRYSTALS-Dilithium: '**CRYSTALS-Dilithium**. Post-quantum lattice-based signature
+          scheme'
+        SPHINCS+: '**SPHINCS+**. Post-quantum stateless hash-based signature scheme'
+        AES: '**AES**. Advanced Encryption Standard'
+        Unknown: '**Unknown**. Key algorithm not recognized'
   securitySchemes:
     SessionAuth:
       type: apiKey

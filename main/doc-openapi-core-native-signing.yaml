@@ -232,6 +232,19 @@ components:
       - SHA3-256
       - SHA3-384
       - SHA3-512
+      x-enumDescriptions:
+        MD5: '**MD5**. Message Digest algorithm'
+        SHA-1: '**SHA-1**. Secure hash algorithm 1'
+        SHA-224: '**SHA-224**. Secure hash algorithm 2 with digest length of 224 bits'
+        SHA-256: '**SHA-256**. Secure hash algorithm 2 with digest length of 256 bits'
+        SHA-384: '**SHA-384**. Secure hash algorithm 2 with digest length of 384 bits'
+        SHA-512: '**SHA-512**. Secure hash algorithm 2 with digest length of 512 bits'
+        SHA3-256: '**SHA3-256**. Secure hash algorithm 3 with digest length of 256
+          bits'
+        SHA3-384: '**SHA3-384**. Secure hash algorithm 3 with digest length of 384
+          bits'
+        SHA3-512: '**SHA3-512**. Secure hash algorithm 3 with digest length of 512
+          bits'
     SignRawItem:
       type: object
       description: "Item to sign, identified by the caller"
@@ -306,6 +319,12 @@ components:
       enum:
       - data
       - dataDigest
+      x-enumDescriptions:
+        data: '**Data**. Each item is the data; a hash-then-sign algorithm computes
+          its digest before signing'
+        dataDigest: "**Data digest**. Each item is already the digest of the data,\
+          \ as the signature algorithm fixes it; the signer signs it without hashing\
+          \ again"
     ErrorMessageDto:
       type: object
       properties:
@@ -427,6 +446,44 @@ components:
       - SLH-DSA-SHA2-192F
       - SLH-DSA-SHA2-256S
       - SLH-DSA-SHA2-256F
+      x-enumDescriptions:
+        SHA256withRSA: '**RSASSA-PKCS_v1.5 using SHA256**. RSA signature with SHA-256
+          digest'
+        SHA384withRSA: '**RSASSA-PKCS_v1.5 using SHA384**. RSA signature with SHA-384
+          digest'
+        SHA512withRSA: '**RSASSA-PKCS_v1.5 using SHA512**. RSA signature with SHA-512
+          digest'
+        SHA256withRSAandMGF1: '**RSASSA-PSS using SHA256**. RSA-PSS signature with
+          SHA-256 digest'
+        SHA384withRSAandMGF1: '**RSASSA-PSS using SHA384**. RSA-PSS signature with
+          SHA-384 digest'
+        SHA512withRSAandMGF1: '**RSASSA-PSS using SHA512**. RSA-PSS signature with
+          SHA-512 digest'
+        SHA256withECDSA: '**ECDSA using SHA256**. ECDSA signature with SHA-256 digest'
+        SHA384withECDSA: '**ECDSA using SHA384**. ECDSA signature with SHA-384 digest'
+        SHA512withECDSA: '**ECDSA using SHA512**. ECDSA signature with SHA-512 digest'
+        Ed25519: '**Pure EdDSA with Edwards25519**. Edwards-curve DSA with Curve25519'
+        Ed448: '**Pure EdDSA with Edwards448**. Edwards-curve DSA with Curve448'
+        FALCON-1024: '**FALCON-1024**. Post-quantum FALCON-1024 lattice-based signature
+          scheme'
+        ML-DSA-44: "**ML-DSA-44 (Dilithium)**. Post-quantum Module-Lattice-Based digital\
+          \ signature, NIST FIPS 204 level 2"
+        ML-DSA-65: "**ML-DSA-65 (Dilithium)**. Post-quantum Module-Lattice-Based digital\
+          \ signature, NIST FIPS 204 level 3"
+        ML-DSA-87: "**ML-DSA-87 (Dilithium)**. Post-quantum Module-Lattice-Based digital\
+          \ signature, NIST FIPS 204 level 5"
+        SLH-DSA-SHA2-128S: "**SLH-DSA-SHA2-128S (SPHINCS+)**. Post-quantum stateless\
+          \ hash-based signature, NIST FIPS 205 SHA2-128S"
+        SLH-DSA-SHA2-128F: "**SLH-DSA-SHA2-128F (SPHINCS+)**. Post-quantum stateless\
+          \ hash-based signature, NIST FIPS 205 SHA2-128F"
+        SLH-DSA-SHA2-192S: "**SLH-DSA-SHA2-192S (SPHINCS+)**. Post-quantum stateless\
+          \ hash-based signature, NIST FIPS 205 SHA2-192S"
+        SLH-DSA-SHA2-192F: "**SLH-DSA-SHA2-192F (SPHINCS+)**. Post-quantum stateless\
+          \ hash-based signature, NIST FIPS 205 SHA2-192F"
+        SLH-DSA-SHA2-256S: "**SLH-DSA-SHA2-256S (SPHINCS+)**. Post-quantum stateless\
+          \ hash-based signature, NIST FIPS 205 SHA2-256S"
+        SLH-DSA-SHA2-256F: "**SLH-DSA-SHA2-256F (SPHINCS+)**. Post-quantum stateless\
+          \ hash-based signature, NIST FIPS 205 SHA2-256F"
     ApiKeySecretContent:
       type: object
       description: Secret representing an API Key
@@ -692,6 +749,10 @@ components:
       - X.509
       - SSH
       - CVC
+      x-enumDescriptions:
+        X.509: '**X.509**'
+        SSH: '**SSH**'
+        CVC: "**CVC**. Card verifiable certificate, BSI TR-03110 Part 3"
     CodeBlockAttributeContentData:
       type: object
       properties:
@@ -983,6 +1044,10 @@ components:
       enum:
       - inline
       - digestOnly
+      x-enumDescriptions:
+        inline: '**Inline**. The document travels inline'
+        digestOnly: "**Digest only**. Only the document's digest travels, so the document\
+          \ never enters the platform"
     FileAttributeContentData:
       type: object
       properties:
@@ -1287,6 +1352,9 @@ components:
       enum:
       - none
       - encrypted
+      x-enumDescriptions:
+        none: '**No Protection**. Attribute content is in plain text'
+        encrypted: '**Encrypted**. Attribute content is encrypted by a PBE cipher'
     RangeAttributeConstraint:
       type: object
       description: Range attribute constraint to specify boundaries for integer value

@@ -905,6 +905,14 @@ components:
       - metadata
       - associations
       - objectContent
+      x-enumDescriptions:
+        customAttributes: '**Custom attributes**. Include the event object''s custom
+          attribute values'
+        metadata: "**Metadata**. Include connector-provided metadata, grouped by connector\
+          \ and source object"
+        associations: "**Associations**. Include owner, groups, and RA profile references"
+        objectContent: "**Object content**. Include the object's content when its\
+          \ type provides one, e.g. certificates as Base64 DER"
     NotificationProfileUpdateRequestDto:
       type: object
       properties:
@@ -959,6 +967,19 @@ components:
       - role
       - owner
       - object
+      x-enumDescriptions:
+        none: '**None**. None recipient type describes that no specific recipient
+          is required when used'
+        default: "**Default**. Default recipients are defined by context, e.g. by\
+          \ event and/or resource that is connected with notification"
+        user: '**User**. Recipient is registered user'
+        group: '**Group**. Recipient is group from inventory'
+        role: '**Role**. Recipient is registered role'
+        owner: '**Owner**. Recipient is user that is associated as owner of resource
+          object that is connected with notification'
+        object: "**Object**. Notification is sent to the recipient resolved from the\
+          \ attributes of the object present in the notification message, via the\
+          \ notification instance's mapping"
     NameAndUuidDto:
       type: object
       properties:
@@ -1343,6 +1364,10 @@ components:
       - X.509
       - SSH
       - CVC
+      x-enumDescriptions:
+        X.509: '**X.509**'
+        SSH: '**SSH**'
+        CVC: "**CVC**. Card verifiable certificate, BSI TR-03110 Part 3"
     CodeBlockAttributeContentData:
       type: object
       properties:
@@ -1952,6 +1977,9 @@ components:
       enum:
       - none
       - encrypted
+      x-enumDescriptions:
+        none: '**No Protection**. Attribute content is in plain text'
+        encrypted: '**Encrypted**. Attribute content is encrypted by a PBE cipher'
     RangeAttributeConstraint:
       type: object
       description: Range attribute constraint to specify boundaries for integer value

@@ -869,6 +869,10 @@ components:
       - X.509
       - SSH
       - CVC
+      x-enumDescriptions:
+        X.509: '**X.509**'
+        SSH: '**SSH**'
+        CVC: "**CVC**. Card verifiable certificate, BSI TR-03110 Part 3"
     CodeBlockAttributeContentData:
       type: object
       properties:
@@ -1459,6 +1463,9 @@ components:
       enum:
       - none
       - encrypted
+      x-enumDescriptions:
+        none: '**No Protection**. Attribute content is in plain text'
+        encrypted: '**Encrypted**. Attribute content is encrypted by a PBE cipher'
     ProtocolCertificateAssociationsRequestDto:
       type: object
       properties:
@@ -2255,6 +2262,18 @@ components:
       - failed
       - issued
       - revoked
+      x-enumDescriptions:
+        requested: '**Requested**'
+        rejected: '**Rejected**'
+        pending_approval: '**Pending approval**'
+        pending_issue: '**Pending issue**. Issue action pending (CA approval)'
+        pending_revoke: '**Pending revoke**. Revoke action pending (CA approval)'
+        pending_registration: '**Pending registration**. Registration action pending
+          (CA approval / async)'
+        registered: '**Registered**. Pre-registered; awaiting issue'
+        failed: '**Failed**. Issue action failed'
+        issued: '**Issued**'
+        revoked: '**Revoked**'
     CertificateValidationStatus:
       type: string
       enum:

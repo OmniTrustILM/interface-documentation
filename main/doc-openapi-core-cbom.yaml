@@ -1307,6 +1307,10 @@ components:
       - X.509
       - SSH
       - CVC
+      x-enumDescriptions:
+        X.509: '**X.509**'
+        SSH: '**SSH**'
+        CVC: "**CVC**. Card verifiable certificate, BSI TR-03110 Part 3"
     CodeBlockAttributeContentData:
       type: object
       properties:
@@ -1478,6 +1482,13 @@ components:
       - protocol
       - related-crypto-material
       - unroutable
+      x-enumDescriptions:
+        algorithm: '**Algorithm**'
+        certificate: '**Certificate**'
+        protocol: '**Protocol**'
+        related-crypto-material: '**Related crypto material**'
+        unroutable: "**Unroutable**. Stored only: a component that declares none of\
+          \ the CycloneDX asset types. Never served as an asset's type member"
     DataAttributeProperties:
       type: object
       properties:
@@ -1954,6 +1965,15 @@ components:
       - notReady
       - notApplicable
       - unknown
+      x-enumDescriptions:
+        ready: '**PQC ready**. The asset withstands a cryptographically relevant quantum
+          computer'
+        notReady: '**Not PQC ready**. The asset relies on cryptography a quantum computer
+          breaks'
+        notApplicable: '**Not applicable**. Post-quantum migration does not apply
+          to the asset'
+        unknown: '**Unknown**. The rule set cannot classify the asset from the recorded
+          properties'
     PrivateKeySecretContent:
       type: object
       description: Secret representing private key
@@ -2020,6 +2040,9 @@ components:
       enum:
       - none
       - encrypted
+      x-enumDescriptions:
+        none: '**No Protection**. Attribute content is in plain text'
+        encrypted: '**Encrypted**. Attribute content is encrypted by a PBE cipher'
     RangeAttributeConstraint:
       type: object
       description: Range attribute constraint to specify boundaries for integer value
@@ -2451,6 +2474,11 @@ components:
       - inProgress
       - synced
       - failed
+      x-enumDescriptions:
+        pending: '**Pending**. Asset sync has not started for this record'
+        inProgress: '**In progress**. Asset sync is currently running for this record'
+        synced: '**Synced**. The record''s assets are fully reflected in the inventory'
+        failed: '**Failed**. The last asset sync attempt for this record failed'
     CbomDto:
       type: object
       properties:
@@ -2874,6 +2902,11 @@ components:
       enum:
       - retrying
       - permanentlySkipped
+      x-enumDescriptions:
+        retrying: '**Retrying**. The next sync runs try the entry again'
+        permanentlySkipped: "**Permanently skipped**. The retry budget is spent, so\
+          \ no run picks the entry up to retry it; a run still tries the document\
+          \ if the repository offers it again, and an operator can ask for a new budget"
     PaginationResponseDtoCbomSyncSkipDto:
       type: object
       properties:
@@ -3318,6 +3351,15 @@ components:
       - decided
       - resolved
       - failed
+      x-enumDescriptions:
+        notMatched: '**Not matched**. The rule''s condition did not hold for the asset'
+        matched: "**Matched**. The rule's condition held, and a rule ranked ahead\
+          \ of it decided"
+        decided: '**Decided**. The rule''s condition held and its verdict is the asset''s'
+        resolved: '**Resolved**. The rule''s condition held and the verdict is the
+          one stored on another inventory asset the asset refers to'
+        failed: "**Failed**. The rule set could not be evaluated against the asset's\
+          \ recorded properties, so no rule decided"
     FilterFieldType:
       type: string
       enum:

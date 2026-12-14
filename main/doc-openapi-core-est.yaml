@@ -897,6 +897,10 @@ components:
       - X.509
       - SSH
       - CVC
+      x-enumDescriptions:
+        X.509: '**X.509**'
+        SSH: '**SSH**'
+        CVC: "**CVC**. Card verifiable certificate, BSI TR-03110 Part 3"
     CodeBlockAttributeContentData:
       type: object
       properties:
@@ -1190,6 +1194,15 @@ components:
       - raBasic
       - vendorMtls
       - raMtls
+      x-enumDescriptions:
+        certificateRegistration: '**Certificate Registration**. HTTP Basic with a
+          pre-registered certificate''s authorization secret'
+        raBasic: '**RA Basic Credential**. HTTP Basic checked against Secret-backed
+          RA credentials; a Secret counts only when its source vault profile is enabled'
+        vendorMtls: '**Vendor Certificate**. Client certificate from a trusted vendor
+          CA; the request keeps that certificate''s identity'
+        raMtls: '**RA Certificate**. Client certificate from a trusted CA carrying
+          the RA extended key usage'
     EstProfileEditRequestDto:
       type: object
       properties:
@@ -1621,6 +1634,9 @@ components:
       enum:
       - none
       - encrypted
+      x-enumDescriptions:
+        none: '**No Protection**. Attribute content is in plain text'
+        encrypted: '**Encrypted**. Attribute content is encrypted by a PBE cipher'
     ProtocolCertificateAssociationsRequestDto:
       type: object
       properties:

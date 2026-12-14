@@ -37007,6 +37007,10 @@ components:
       - X.509
       - SSH
       - CVC
+      x-enumDescriptions:
+        X.509: '**X.509**'
+        SSH: '**SSH**'
+        CVC: "**CVC**. Card verifiable certificate, BSI TR-03110 Part 3"
     CodeBlockAttributeContentData:
       type: object
       properties:
@@ -37628,6 +37632,9 @@ components:
       enum:
       - none
       - encrypted
+      x-enumDescriptions:
+        none: '**No Protection**. Attribute content is in plain text'
+        encrypted: '**Encrypted**. Attribute content is encrypted by a PBE cipher'
     RangeAttributeConstraint:
       type: object
       description: Range attribute constraint to specify boundaries for integer value
@@ -38248,6 +38255,8 @@ components:
       - version
     ConnectorInterface:
       type: string
+      description: Code of a connector interface. A common interface is shared by
+        all connectors. A functional interface provides one connector capability.
       enum:
       - info
       - health
@@ -38262,6 +38271,22 @@ components:
       - notification
       - secret
       - signatureFormatting
+      x-enumDescriptions:
+        info: '**Info** (common)'
+        health: '**Health** (common)'
+        metrics: '**Metrics** (common)'
+        attributes: '**Attributes** (common)'
+        authority: '**Authority** (functional)'
+        discovery: '**Discovery** (functional)'
+        entity: '**Entity** (functional)'
+        compliance: '**Compliance** (functional)'
+        cryptography: '**Cryptography** (functional)'
+        keyLifecycle: '**Key Lifecycle** (functional). Key lifecycle hooks for binding
+          and certifying keys under a signature activation module.'
+        notification: '**Notification** (functional)'
+        secret: '**Secret** (functional)'
+        signatureFormatting: '**Signature Formatting** (functional). Formatting of
+          digital signatures.'
     ConnectorInterfaceDto:
       type: object
       description: "An interface a connector implements: its code, its version, and\
@@ -38363,6 +38388,11 @@ components:
       - uuid
     FeatureFlag:
       type: string
+      description: "Capability or restriction advertised by a connector on one of\
+        \ its interfaces, beyond the version contract. An enforced flag applies only\
+        \ when the connector lists the flag for that interface; Core checks the flag\
+        \ before invoking a flag-dependent operation. An informational flag only advertises:\
+        \ Core handles its behavior whether the connector lists it or not."
       enum:
       - stateless
       - openMetrics
@@ -38383,6 +38413,94 @@ components:
       - discoveryStopResume
       - certificateRenewalInfo
       - discoveryIncremental
+      x-enumDescriptions:
+        stateless: '**Stateless** (informational; any interface). A stateless connector
+          does not require persistence layer (e.g. database)'
+        openMetrics: '**OpenMetrics** (informational; `metrics` interface). Metrics
+          are exposed in OpenMetrics format'
+        asynchronous: '**Asynchronous** (enforced; `cryptography` interface). Supports
+          asynchronous operations'
+        keyImport: "**Key Import** (enforced; `cryptography` interface). Supports\
+          \ importing key material supplied as a protected PKCS#8 envelope into the\
+          \ technology. A request carrying the envelope and the passphrase that opens\
+          \ it is as sensitive as the key itself: the transport is trusted with it\
+          \ as it is with connector credentials, and the request must not outlive\
+          \ its operation, so over a message broker it expires with the operation\
+          \ timeout."
+        keyExport: "**Key Export** (enforced; `cryptography` interface). Supports\
+          \ exporting key material as a protected PKCS#8 envelope; only keys created\
+          \ or imported as exportable can be exported. A connector declaring this\
+          \ must publish the reserved keyExportable attribute in its create-key attribute\
+          \ schema: a v3 data attribute named keyExportable with boolean content,\
+          \ exactly one content item, required, defaulting to false. It carries the\
+          \ exportable intent at creation time, so key creation needs no field of\
+          \ its own, and it participates in keyCreationId replay equivalence like\
+          \ any other create-key attribute. The connector maps it to the technology's\
+          \ own extractability control, which is set once when the key is created\
+          \ and never raised afterwards. The export request carries the passphrase\
+          \ and the response the envelope it protects, so together they are as sensitive\
+          \ as the key itself: the transport is trusted with them as it is with connector\
+          \ credentials, and the request must not outlive its operation, so over a\
+          \ message broker it expires with the operation timeout."
+        unlistableToken: "**Unlistable Token** (enforced; `cryptography` interface).\
+          \ Declares that no token of the connector can list the keys it holds, as\
+          \ with a technology whose API has no listing. The connector refuses key\
+          \ listing and resolution. The platform onboards none of the tokens' keys\
+          \ and refuses to remove a key from the inventory while it stays on the token,\
+          \ because a removed key could not be onboarded again. A connector without\
+          \ this flag must list and resolve the keys of every type it can list."
+        dataDigestSigning: "**Data Digest Signing** (enforced; `cryptography` interface).\
+          \ Signs items that are already digests without hashing them again: accepts\
+          \ signatureInputMode dataDigest on the sign request"
+        signerBoundAtCreation: "**Signer Bound at Creation** (enforced; `keyLifecycle`\
+          \ interface). Supports binding a key pair to its signer when the key is\
+          \ created. The connector lists its signer attributes like any other connector,\
+          \ and the create-key attributes of a new key pair carry their values; on\
+          \ a rekey the platform states the replaced key's signer in the reserved\
+          \ boundSigner attribute instead, which the connector must publish in its\
+          \ create-key attribute schema. The connector must refuse a request carrying\
+          \ both and must return the canonical signer with every key pair it creates.\
+          \ Every key pair of such a connector is bound, and its listing and resolution\
+          \ must report a bound key pair as refused where they would report it as\
+          \ available. The flag excludes keyImport, whose keys arrive without a signer,\
+          \ and the platform refuses a connector declaring both. A key of any other\
+          \ connector binds at its first certificate request."
+        secretVersioning: "**Secret Versioning** (enforced; `secret` interface). Supports\
+          \ versioning of secrets, allowing to keep track of history of secrets."
+        secretRotation: '**Secret Rotation** (enforced; `secret` interface). Supports
+          triggering rotation of secrets'
+        timestamping: "**Timestamping** (enforced; `signatureFormatting` interface).\
+          \ Selects the dedicated timestamping workflow, which issues RFC 3161 time-stamp\
+          \ tokens. A signature formatting connector advertises exactly one of the\
+          \ timestamping and contentSigning flags."
+        contentSigning: '**Content Signing** (enforced; `signatureFormatting` interface).
+          Selects the content-signing workflow in every family the connector declares.
+          A signature formatting connector advertises exactly one of the timestamping
+          and contentSigning flags.'
+        certificateRegistration: "**Certificate Registration** (enforced; `authority`\
+          \ interface). Supports pre-registering a certificate's identity (Subject\
+          \ DN, SAN, extensions) at the upstream CA before a CSR exists"
+        certificateStatusPolling: '**Certificate Status Polling** (enforced; `authority`
+          interface). Supports being polled for asynchronous operation completion;
+          the platform polls the status endpoint rather than relying on out-of-band/manual
+          completion'
+        certificateRequestStructured: "**Structured Certificate Request** (enforced;\
+          \ `authority` interface). Accepts the structured requestContent model (typed\
+          \ RDNs, SANs, extensions) on register/issue/renew instead of only the flat\
+          \ subjectDn/subjectAltName/extensions fields"
+        certificateIdentityOverride: "**Certificate Identity Override** (enforced;\
+          \ `authority` interface). Applies an authoritative platform-supplied identity\
+          \ to a forwarded CSR per the CA technology (EJBCA End Entity override; CRMF\
+          \ raVerified), without the platform stripping or re-signing the CSR"
+        discoveryStopResume: '**Discovery Stop and Resume** (enforced; `discovery`
+          interface). Supports pausing a running discovery with a resumable checkpoint
+          and resuming it later'
+        certificateRenewalInfo: '**Certificate Renewal Information** (enforced; `authority`
+          interface). Supports reporting the renewal window suggested by the certificate
+          authority for an issued certificate'
+        discoveryIncremental: '**Incremental Discovery** (enforced; `discovery` interface).
+          Honours discoverSince on initiate and discovers only items created or changed
+          since then'
     FunctionGroupCode:
       type: string
       enum:
@@ -39732,6 +39850,49 @@ components:
       - cbom_synced
       - crypto_asset_pqc_not_ready
       - scheduled_job_finished
+      x-enumDescriptions:
+        certificate_status_changed: '**Certificate validation status changed**. Event
+          when the certificate changes validation status with detail about the certificate'
+        certificate_action_performed: "**Certificate action performed**. Event after\
+          \ certificate action (e.g.: issue, renew, rekey, revoke, etc.) was completed\
+          \ with detail about its execution"
+        certificate_discovered: '**Certificate discovered**. Event when the certificate
+          has been newly discovered by some discovery'
+        certificate_expiring: '**Certificate expiring**. Event to trigger actions
+          associated with expiring certificates without renewal'
+        certificate_renewal_due: "**Certificate renewal due**. Event when the renewal\
+          \ window of a certificate has opened, carrying the window, its source and\
+          \ whether the renewal was brought forward"
+        certificate_not_compliant: "**Certificate not compliant**. Event when the\
+          \ certificate is evaluated as not compliant. While it stays not compliant,\
+          \ it is raised again if a notification profile that notified about it sets\
+          \ frequency or repetitions, and the triggers on the event run on every raise."
+        certificate_uploaded: '**Certificate uploaded**. Event when the certificate
+          has been uploaded'
+        certificate_registered: "**Certificate registered**. Event when a certificate\
+          \ has been successfully pre-registered, carrying the credential and completion\
+          \ deadline to complete issuance"
+        discovery_finished: '**Discovery Finished**. Event when discovery has been
+          finished.'
+        approval_requested: '**Approval requested**. Event about requesting approval
+          on specific operation defined by current approval step'
+        approval_closed: '**Approval closed**. Event after approval was closed informing
+          about the result of approval process'
+        comment_created: "**Comment created**. Event when a comment or reply is posted\
+          \ on an object, with the host resource, object and comment detail"
+        comment_resolved: "**Comment resolved**. Event when a comment thread is resolved\
+          \ or reopened, with the host resource, object, thread and acting user; the\
+          \ resolved flag in the payload distinguishes the two"
+        cbom_synced: "**CBOM synced**. Event after a CBOM's cryptographic assets are\
+          \ ingested for the first time. Raised once per CBOM UUID: retries and recovery\
+          \ do not raise it again, a superseded document raises none, and a new document\
+          \ version is a new CBOM with its own event"
+        crypto_asset_pqc_not_ready: '**Cryptographic asset not PQC ready**. Event
+          when a cryptographic asset first receives a NOT_READY verdict or its last
+          decided verdict changes to NOT_READY. UNKNOWN preserves the last decided
+          verdict; repeated NOT_READY assessments do not raise another event'
+        scheduled_job_finished: '**Scheduled job finished**. Notification about scheduled
+          job execution finished with result and detail of its execution'
     TriggerType:
       type: string
       enum:
@@ -39907,6 +40068,11 @@ components:
       - setField
       - sendNotification
       - renewCertificate
+      x-enumDescriptions:
+        setField: '**Set field**. Set a field of the resource'
+        sendNotification: '**Send notification**. Send a notification based on notification
+          profile'
+        renewCertificate: '**Renew certificate**. Renew the certificate automatically'
     RuleDetailDto:
       type: object
       properties:
@@ -40350,6 +40516,12 @@ components:
       - clientCertificate
       - bearerToken
       - basicPassword
+      x-enumDescriptions:
+        clientCertificate: '**Client Certificate**. Mutual-TLS client certificate
+          (ssl-client-cert header)'
+        bearerToken: "**Bearer Token**. JWT carried in the Authorization: Bearer header"
+        basicPassword: "**Basic Password**. Username/password carried in the Authorization:\
+          \ Basic header"
     TspProfileRequestDto:
       type: object
       description: Request to create or update a TSP (Timestamping Protocol) Profile
@@ -40835,6 +41007,28 @@ components:
       - decrypt
       - wrap
       - unwrap
+      x-enumDescriptions:
+        sign: "**Sign**. Allow for signing. Applies to Sign operation. Valid for PGP\
+          \ Key, Private Key"
+        verify: "**Verify**. Allow for signature verification. Applies to Signature\
+          \ Verify and Validate operations. Valid for PGP Key, Certificate and Public\
+          \ Key."
+        encrypt: "**Encrypt**. Allow for encryption. Applies to Encrypt operation.\
+          \ Valid for PGP Key, Private Key, Public Key and Symmetric Key. Encryption\
+          \ for the purpose of wrapping is separate Wrap Key value."
+        decrypt: "**Decrypt**. Allow for decryption. Applies to Decrypt operation.\
+          \ Valid for PGP Key, Private Key, Public Key and Symmetric Key. Decryption\
+          \ for the purpose of unwrapping is separate Unwrap Key value."
+        wrap: "**Wrap key**. Allow for key wrapping. Applies to Get operation when\
+          \ wrapping is required by Wrapping Specification is provided on the object\
+          \ used to Wrap. Valid for PGP Key, Private Key and Symmetric Key. Note:\
+          \ even if the underlying wrapping mechanism is encryption, this value is\
+          \ logically separate."
+        unwrap: "**Unwrap key**. Allow for key unwrapping. Applies to Get operation\
+          \ when unwrapping is required on the object used to Unwrap.  Valid for PGP\
+          \ Key, Private Key, Public Key and Symmetric Key. Not interchangeable with\
+          \ Decrypt. Note: even if the underlying unwrapping mechanism is decryption,\
+          \ this value is logically separate."
     KeyAlgorithm:
       type: string
       enum:
@@ -40848,6 +41042,21 @@ components:
       - SPHINCS+
       - AES
       - Unknown
+      x-enumDescriptions:
+        RSA: '**RSA**. Rivest–Shamir–Adleman'
+        ECDSA: '**ECDSA**. Elliptic Curve Digital Signature Algorithm'
+        FALCON: '**FALCON**. Fast Fourier lattice-based compact signatures over NTRU'
+        ML-DSA: "**ML-DSA**. Post-quantum Module-Lattice-Based digital signature algorithm\
+          \ standardized by NIST, also known as CRYSTALS-Dilithium"
+        SLH-DSA: "**SLH-DSA**. Post-quantum stateless hash-based digital signature\
+          \ scheme standardized by NIST, also known as SPHINCS+"
+        ML-KEM: "**ML-KEM**. Post-quantum Module-Lattice-Based Key-Encapsulation mechanism\
+          \ and the primary KEM standardized by NIST, also known as CRYSTALS-Kyber"
+        CRYSTALS-Dilithium: '**CRYSTALS-Dilithium**. Post-quantum lattice-based signature
+          scheme'
+        SPHINCS+: '**SPHINCS+**. Post-quantum stateless hash-based signature scheme'
+        AES: '**AES**. Advanced Encryption Standard'
+        Unknown: '**Unknown**. Key algorithm not recognized'
     KeyTransferCapabilityDto:
       type: object
       description: "Availability of key import and export for a token profile, and\
@@ -41230,6 +41439,19 @@ components:
       - SHA3-256
       - SHA3-384
       - SHA3-512
+      x-enumDescriptions:
+        MD5: '**MD5**. Message Digest algorithm'
+        SHA-1: '**SHA-1**. Secure hash algorithm 1'
+        SHA-224: '**SHA-224**. Secure hash algorithm 2 with digest length of 224 bits'
+        SHA-256: '**SHA-256**. Secure hash algorithm 2 with digest length of 256 bits'
+        SHA-384: '**SHA-384**. Secure hash algorithm 2 with digest length of 384 bits'
+        SHA-512: '**SHA-512**. Secure hash algorithm 2 with digest length of 512 bits'
+        SHA3-256: '**SHA3-256**. Secure hash algorithm 3 with digest length of 256
+          bits'
+        SHA3-384: '**SHA3-384**. Secure hash algorithm 3 with digest length of 384
+          bits'
+        SHA3-512: '**SHA3-512**. Secure hash algorithm 3 with digest length of 512
+          bits'
     InternalTimestampSourceRequestDto:
       type: object
       description: "Timestamp source referencing a Timestamping Signing Profile on\
@@ -41268,6 +41490,11 @@ components:
       enum:
       - static_key
       - one_time_key
+      x-enumDescriptions:
+        static_key: '**Static Key**. Signing uses a pre-existing static certificate
+          and key pair'
+        one_time_key: '**One-Time Key**. Signing uses a freshly issued certificate
+          and key pair per operation'
     OneTimeKeyManagedSigningRequestDto:
       type: object
       description: Request to configure managed signing with a one-time certificate
@@ -41345,6 +41572,10 @@ components:
       enum:
       - signed
       - timestamped
+      x-enumDescriptions:
+        signed: '**Signed**. A baseline signature'
+        timestamped: '**Timestamped**. A signature timestamp proves the signature
+          existed at a point in time'
     SigningProfileRequestDto:
       type: object
       description: Request to create or update a Signing Profile
@@ -41386,6 +41617,13 @@ components:
       - immediate
       - deferred_durable
       - best_effort
+      x-enumDescriptions:
+        immediate: "**Immediate**. Record is written synchronously before the response\
+          \ is returned; highest durability, highest latency"
+        deferred_durable: '**Deferred Durable**. Record is written asynchronously
+          but guaranteed to be persisted; balanced latency and durability'
+        best_effort: '**Best Effort**. Record is written on a best-effort basis with
+          no durability guarantee; lowest latency'
     SigningRecordPolicyRequestDto:
       type: object
       description: Per-profile policy for what to record about each signing operation
@@ -41429,6 +41667,10 @@ components:
       enum:
       - managed
       - delegated
+      x-enumDescriptions:
+        managed: '**Managed Signing**. ILM manages the signing workflow'
+        delegated: '**Delegated Signing**. ILM delegates the signing to an external
+          signing service'
     SigningSchemeRequestInterface:
       type: object
       description: Signing Scheme request configuration dependent on signing scheme
@@ -41448,6 +41690,10 @@ components:
       - content_signing
       - raw_signing
       - timestamping
+      x-enumDescriptions:
+        content_signing: '**Content Signing**. Signing of content'
+        raw_signing: '**Raw Signing**. Signing of raw data'
+        timestamping: '**Timestamping**. Timestamping of data'
     StaticKeyManagedSigningRequestDto:
       type: object
       description: Request to configure managed signing with a static certificate
@@ -41495,6 +41741,9 @@ components:
         \ fields that accompany it"
       enum:
       - internal
+      x-enumDescriptions:
+        internal: "**Internal**. A Timestamping Signing Profile on this platform,\
+          \ invoked in process rather than over TSP"
     TimestampingWorkflowRequestDto:
       type: object
       description: Timestamping workflow configuration request
@@ -41581,6 +41830,15 @@ components:
       - replacement
       - pending
       - link
+      x-enumDescriptions:
+        renewal: '**Renewal**. Successor certificate is renewal of predecessor certificate'
+        rekey: '**Rekey**. Successor certificate is rekey of predecessor certificate'
+        replacement: '**Replacement**. Successor certificate is replacement of predecessor
+          certificate'
+        pending: '**Pending**. The relation type is to be decided after successor
+          certificate is issued'
+        link: "**Link**. Successor certificate is a link certificate of predecessor\
+          \ certificate: it certifies a new key with the key of the predecessor"
     CertificateSimpleDto:
       type: object
       properties:
@@ -41666,6 +41924,18 @@ components:
       - failed
       - issued
       - revoked
+      x-enumDescriptions:
+        requested: '**Requested**'
+        rejected: '**Rejected**'
+        pending_approval: '**Pending approval**'
+        pending_issue: '**Pending issue**. Issue action pending (CA approval)'
+        pending_revoke: '**Pending revoke**. Revoke action pending (CA approval)'
+        pending_registration: '**Pending registration**. Registration action pending
+          (CA approval / async)'
+        registered: '**Registered**. Pre-registered; awaiting issue'
+        failed: '**Failed**. Issue action failed'
+        issued: '**Issued**'
+        revoked: '**Revoked**'
     ContentSigningWorkflowDto:
       type: object
       description: Content signing workflow configuration
@@ -41908,6 +42178,13 @@ components:
       - tsp
       - ilm_native
       - internal_tsa
+      x-enumDescriptions:
+        csc_api: '**CSC API Protocol**. Cloud Signature Consortium API v2'
+        tsp: '**Timestamping Protocol**. Timestamping Protocol based on RFC 3161'
+        ilm_native: '**ILM Native API**. ILM''s own synchronous signing API for server-side
+          integrations'
+        internal_tsa: "**Internal TSA**. In-process timestamp issuance by the signing\
+          \ engine, recorded but never reachable by a client"
     SigningRecordPolicyDto:
       type: object
       description: Effective Signing Record policy on a Signing Profile
@@ -42369,6 +42646,9 @@ components:
       enum:
       - light
       - dark
+      x-enumDescriptions:
+        light: '**Light**. Branded light theme'
+        dark: '**Dark**. Branded dark theme'
     AuditLoggingSettingsDto:
       type: object
       properties:
@@ -42447,6 +42727,21 @@ components:
       - secrets
       - signing
       - workflows
+      x-enumDescriptions:
+        approvals: '**Approvals**'
+        auth: '**Auth**. Authentication and authorization module'
+        certificates: '**Certificates**. Certificates management and operations'
+        keys: '**Cryptographic keys**. Cryptographic keys management and operations'
+        compliance: '**Compliance**'
+        core: "**Core**. Core functionality including connectors, credentials and\
+          \ attributes"
+        discovery: '**Discovery**. Discovery of different resources'
+        entities: '**Entities**. Entities and locations management'
+        protocols: '**Protocols**. Protocols management and operations'
+        scheduler: '**Scheduler**. Scheduled jobs and tasks'
+        secrets: '**Secrets**. Secrets management and operations'
+        signing: '**Signing**. Signing management and operations'
+        workflows: '**Workflows**. Workflows management'
     ResourceLoggingSettingsDto:
       type: object
       properties:
@@ -42870,6 +43165,18 @@ components:
       - pendingApproval
       - rejected
       - failed
+      x-enumDescriptions:
+        inactive: '**Inactive**. Secret is managed but not active and is not available
+          to use'
+        active: '**Active**. Secret is active and available for use'
+        expired: '**Expired**. Secret has expired and is no longer valid'
+        revoked: '**Revoked**. Secret has been revoked and is no longer valid'
+        pendingApproval: '**Pending Approval**. Secret is pending approval and is
+          not available for use'
+        rejected: '**Rejected**. Secret has been rejected and is not available for
+          use'
+        failed: '**Failed**. Creation of the secret has failed and is not available
+          for use'
     SyncVaultProfileDto:
       type: object
       properties:
@@ -43003,6 +43310,20 @@ components:
       - complete
       - notScheduled
       - unknown
+      x-enumDescriptions:
+        scheduled: '**Scheduled**. The scheduler holds a live trigger for the job'
+        paused: "**Paused**. The trigger is paused, which is what disabling the job\
+          \ does"
+        blocked: '**Blocked**. The trigger waits for a run of the job that is still
+          in progress'
+        error: '**Error**. The scheduler could not fire the trigger and has stopped
+          trying'
+        complete: '**Complete**. The trigger has no fire time left'
+        notScheduled: "**Not scheduled**. The scheduler holds no trigger for the job:\
+          \ the normal end of a one-time job whose run succeeded or was cancelled,\
+          \ otherwise a job that will not fire until it is registered again"
+        unknown: "**Unknown**. The scheduler could not be read, or reported no state\
+          \ for the job's trigger"
     SchedulerJobExecutionStatus:
       type: string
       enum:
@@ -43619,6 +43940,14 @@ components:
       - extendedKeyUsage
       - certificateExtension
       - generic
+      x-enumDescriptions:
+        rdnAttributeType: '**RDN Attribute Type**. OID for a type of attribute that
+          can appear in DN'
+        extendedKeyUsage: '**Extended Key Usage**. OID specifying key purpose in Extended
+          Key Usage extension'
+        certificateExtension: '**Certificate Extension**. OID for a custom X.509 certificate
+          extension with typed value encoding'
+        generic: '**Generic**. Generic OID for general use'
     RdnAttributeTypeOidPropertiesDto:
       allOf:
       - $ref: "#/components/schemas/AdditionalOidPropertiesDto"
@@ -43671,6 +44000,14 @@ components:
       - metadata
       - associations
       - objectContent
+      x-enumDescriptions:
+        customAttributes: '**Custom attributes**. Include the event object''s custom
+          attribute values'
+        metadata: "**Metadata**. Include connector-provided metadata, grouped by connector\
+          \ and source object"
+        associations: "**Associations**. Include owner, groups, and RA profile references"
+        objectContent: "**Object content**. Include the object's content when its\
+          \ type provides one, e.g. certificates as Base64 DER"
     NotificationProfileUpdateRequestDto:
       type: object
       properties:
@@ -43725,6 +44062,19 @@ components:
       - role
       - owner
       - object
+      x-enumDescriptions:
+        none: '**None**. None recipient type describes that no specific recipient
+          is required when used'
+        default: "**Default**. Default recipients are defined by context, e.g. by\
+          \ event and/or resource that is connected with notification"
+        user: '**User**. Recipient is registered user'
+        group: '**Group**. Recipient is group from inventory'
+        role: '**Role**. Recipient is registered role'
+        owner: '**Owner**. Recipient is user that is associated as owner of resource
+          object that is connected with notification'
+        object: "**Object**. Notification is sent to the recipient resolved from the\
+          \ attributes of the object present in the notification message, via the\
+          \ notification instance's mapping"
     NotificationProfileDetailDto:
       type: object
       properties:
@@ -43927,6 +44277,18 @@ components:
       - available
       - unavailable
       - replaced
+      x-enumDescriptions:
+        available: "**Available**. The field is in the catalogue and, for an attribute,\
+          \ is still backed by a definition the column or filter was bound to"
+        unavailable: "**Unavailable**. The column or filter cannot be used as stored:\
+          \ the catalogue has no field under this identifier for the caller, for example\
+          \ because the attribute was deleted; no current definition backs the attribute;\
+          \ or the listing can no longer use the entry, as with a column it cannot\
+          \ display or a filter whose condition the field no longer accepts"
+        replaced: "**Replaced**. The catalogue has a field under this identifier,\
+          \ but it is backed only by attribute definitions other than the ones the\
+          \ column or filter was bound to, so it is not the field the view was saved\
+          \ with"
     ListViewFilterDto:
       type: object
       properties:
@@ -44283,6 +44645,17 @@ components:
       - EncryptedPrivateKeyInfo
       - Custom
       - AlgorithmIdentifier
+      x-enumDescriptions:
+        Raw: '**Raw**. Encoded key in raw format'
+        SubjectPublicKeyInfo: '**SubjectPublicKeyInfo**. DER-encoded ASN.1 SubjectPublicKeyInfo
+          of the public key'
+        PrivateKeyInfo: '**PrivateKeyInfo**. DER-encoded ASN.1 PrivateKeyInfo of the
+          private key'
+        EncryptedPrivateKeyInfo: '**EncryptedPrivateKeyInfo**. DER-encoded ASN.1 EncryptedPrivateKeyInfo
+          of the private key'
+        Custom: "**Custom**. Custom, external, specific data"
+        AlgorithmIdentifier: '**AlgorithmIdentifier**. DER-encoded ASN.1 AlgorithmIdentifier
+          naming the parameters of a private key'
     KeyItemDetailDto:
       type: object
       properties:
@@ -44380,6 +44753,11 @@ components:
       - Public
       - Private
       - Split
+      x-enumDescriptions:
+        Secret: '**Secret key**. Symmetric secret key'
+        Public: '**Public key**. Asymmetric public key'
+        Private: '**Private key**. Asymmetric private key'
+        Split: '**Split key**. Secret or private key split into parts'
     BulkKeyUsageRequestDto:
       type: object
       properties:
@@ -44440,6 +44818,15 @@ components:
       - raBasic
       - vendorMtls
       - raMtls
+      x-enumDescriptions:
+        certificateRegistration: '**Certificate Registration**. HTTP Basic with a
+          pre-registered certificate''s authorization secret'
+        raBasic: '**RA Basic Credential**. HTTP Basic checked against Secret-backed
+          RA credentials; a Secret counts only when its source vault profile is enabled'
+        vendorMtls: '**Vendor Certificate**. Client certificate from a trusted vendor
+          CA; the request keeps that certificate''s identity'
+        raMtls: '**RA Certificate**. Client certificate from a trusted CA carrying
+          the RA extended key usage'
     EstProfileEditRequestDto:
       type: object
       properties:
@@ -45138,6 +45525,11 @@ components:
           - v2
           - v2_3gpp
           - v3
+          x-enumDescriptions:
+            v2: '**CMPv2**. Implementation of RFC 4210 and RFC 4211 (CMP version 2)'
+            v2_3gpp: '**CMPv2 3GPP**. 3GPP implementation based on CMPv2'
+            v3: "**CMPv3**. Implementation of RFC 9483 (lightweight cmp protocol,\
+              \ CMP version 3)"
       required:
       - name
       - requestProtectionMethod
@@ -45171,6 +45563,11 @@ components:
           - v2
           - v2_3gpp
           - v3
+          x-enumDescriptions:
+            v2: '**CMPv2**. Implementation of RFC 4210 and RFC 4211 (CMP version 2)'
+            v2_3gpp: '**CMPv2 3GPP**. 3GPP implementation based on CMPv2'
+            v3: "**CMPv3**. Implementation of RFC 9483 (lightweight cmp protocol,\
+              \ CMP version 3)"
         description:
           type: string
           description: CMP Profile description
@@ -45334,6 +45731,13 @@ components:
       - staticOnly
       - connectorOnly
       - merge
+      x-enumDescriptions:
+        staticOnly: '**Static only**. Use only the RA Profile static set; ignore the
+          connector supplied set (default)'
+        connectorOnly: '**Connector only**. Use only the connector supplied set; ignore
+          the static set'
+        merge: '**Merge**. Union of both sets; on a key conflict the connector definition
+          wins and the static set contributes only what the connector did not supply'
     RaProfileCertificateRequestAttributesDto:
       type: object
       description: RA Profile static request-attribute definitions and the merge mode.
@@ -46158,6 +46562,11 @@ components:
       enum:
       - validation
       - platform
+      x-enumDescriptions:
+        validation: '**Validation**. Accepted as a trust anchor when validating inventory
+          certificates'
+        platform: "**Platform**. Trusted by the platform's services and connectors\
+          \ for TLS connections, and thereby accepted for certificate sign-in"
     TrustedCertificateBulkItemDto:
       type: object
       description: Result of one requested certificate in a bulk trusted certificate
@@ -46368,6 +46777,19 @@ components:
       - removalFailed
       - missing
       - unknown
+      x-enumDescriptions:
+        pending: "**Pending**. Stored, not yet applied by the platform"
+        applying: '**Applying**. A platform rollout carrying it is running'
+        applied: '**Applied**. The platform carries it'
+        failed: '**Failed**. The last platform rollout carrying it failed'
+        removing: '**Removing**. Removal requested; the platform rollout dropping
+          it has not finished'
+        removalFailed: '**Removal Failed**. The platform rollout that should have
+          dropped it failed'
+        missing: "**Missing on Platform**. Trusted by ILM, but the platform no longer\
+          \ holds it"
+        unknown: "**Unknown**. The platform has not been reachable since the change,\
+          \ or reports no state"
     TrustedCertificateApplyRequestDto:
       type: object
       description: Trusted Certificates to re-apply on the platform
@@ -46392,6 +46814,10 @@ components:
       - pkcs10
       - crmf
       - cvc
+      x-enumDescriptions:
+        pkcs10: '**PKCS#10**. PKCS#10 Certificate Request'
+        crmf: '**CRMF**. Certificate Request Message Format'
+        cvc: "**CVC**. Card verifiable certificate request, BSI TR-03110 Part 3"
     ClientCertificateIssueRequestDto:
       type: object
       properties:
@@ -46627,6 +47053,11 @@ components:
       - location
       - ilmKey
       - none
+      x-enumDescriptions:
+        location: '**Location**. Certificate is renewed and replaced in its locations'
+        ilmKey: '**Key held by the platform**. Certificate is renewed with the key
+          held by the platform'
+        none: '**None**. Certificate cannot be renewed automatically'
     CertificateAutoRenewalDto:
       type: object
       properties:
@@ -46716,6 +47147,20 @@ components:
       - enrollScep
       - enrollCmp
       - enrollEst
+      x-enumDescriptions:
+        revoke: '**Revoke**. Revoke the certificate'
+        renew: '**Renew**. Renew the certificate with the same key'
+        rekey: '**Rekey**. Renew the certificate with a new key'
+        validate: '**Validate**. Validate the certificate'
+        checkCompliance: '**Check compliance**. Check the certificate against compliance
+          profiles'
+        validateChain: '**Validate chain**. Build and validate the chain of the certificate'
+        pushToLocation: '**Push to location**. Push the certificate to a location'
+        discover: '**Discover**. Discover certificates of the type'
+        enrollAcme: '**Enroll with ACME**. Enrollment through the ACME protocol'
+        enrollScep: '**Enroll with SCEP**. Enrollment through the SCEP protocol'
+        enrollCmp: '**Enroll with CMP**. Enrollment through the CMP protocol'
+        enrollEst: '**Enroll with EST**. Enrollment through the EST protocol'
     CertificateProtocol:
       type: string
       enum:
@@ -46789,6 +47234,11 @@ components:
       - expired
       - locked
       - closed
+      x-enumDescriptions:
+        active: '**Active**. Registration is active; the challenge gates issue/rekey'
+        expired: '**Expired**. The issuance window has passed'
+        locked: '**Locked**. Locked after too many failed challenge attempts'
+        closed: '**Closed**. Behaves as unregistered (operator-closed or terminal)'
     CertificateRenewalInfoDto:
       type: object
       properties:
@@ -46849,6 +47299,14 @@ components:
       - selfSignedEndEntity
       - intermediateCa
       - rootCa
+      x-enumDescriptions:
+        endEntity: '**End Entity**. Certificate issued by a Certificate Authority.'
+        selfSignedEndEntity: "**Self-signed End Entity**. Certificate signed by itself,\
+          \ not issued by certificate authority."
+        intermediateCa: '**Intermediate CA**. Certificate of certificate authority
+          that is used to issue end entity certificate and isn’t the top of the chain
+          authority.'
+        rootCa: '**Root CA**. Certificate of the top of the chain certificate authority.'
     CertificateTrustDto:
       type: object
       description: Trust of a certificate
@@ -47460,12 +47918,24 @@ components:
       - esign
       - eseal
       - web
+      x-enumDescriptions:
+        esign: '**Qualified Signature**. id-etsi-qct-esign (0.4.0.1862.1.6.1) — natural
+          person signature'
+        eseal: '**Qualified Seal**. id-etsi-qct-eseal (0.4.0.1862.1.6.2) — legal entity
+          seal'
+        web: '**Qualified Website Authentication**. id-etsi-qct-web (0.4.0.1862.1.6.3)
+          — website authentication'
     RenewalWindowSource:
       type: string
       enum:
       - policy
       - authority
       - forced
+      x-enumDescriptions:
+        policy: '**Policy**. Window computed from the RA profile renewal settings'
+        authority: '**Certificate authority**. Window suggested by the certificate
+          authority'
+        forced: '**Forced**. Window forced to start immediately'
     X509CertificateDetail:
       type: object
       properties:
@@ -48130,6 +48600,10 @@ components:
       enum:
       - inline
       - digestOnly
+      x-enumDescriptions:
+        inline: '**Inline**. The document travels inline'
+        digestOnly: "**Digest only**. Only the document's digest travels, so the document\
+          \ never enters the platform"
     SignatureAlgorithm:
       type: string
       description: "Signature algorithm, named by its code. It says nothing about\
@@ -48170,6 +48644,44 @@ components:
       - SLH-DSA-SHA2-192F
       - SLH-DSA-SHA2-256S
       - SLH-DSA-SHA2-256F
+      x-enumDescriptions:
+        SHA256withRSA: '**RSASSA-PKCS_v1.5 using SHA256**. RSA signature with SHA-256
+          digest'
+        SHA384withRSA: '**RSASSA-PKCS_v1.5 using SHA384**. RSA signature with SHA-384
+          digest'
+        SHA512withRSA: '**RSASSA-PKCS_v1.5 using SHA512**. RSA signature with SHA-512
+          digest'
+        SHA256withRSAandMGF1: '**RSASSA-PSS using SHA256**. RSA-PSS signature with
+          SHA-256 digest'
+        SHA384withRSAandMGF1: '**RSASSA-PSS using SHA384**. RSA-PSS signature with
+          SHA-384 digest'
+        SHA512withRSAandMGF1: '**RSASSA-PSS using SHA512**. RSA-PSS signature with
+          SHA-512 digest'
+        SHA256withECDSA: '**ECDSA using SHA256**. ECDSA signature with SHA-256 digest'
+        SHA384withECDSA: '**ECDSA using SHA384**. ECDSA signature with SHA-384 digest'
+        SHA512withECDSA: '**ECDSA using SHA512**. ECDSA signature with SHA-512 digest'
+        Ed25519: '**Pure EdDSA with Edwards25519**. Edwards-curve DSA with Curve25519'
+        Ed448: '**Pure EdDSA with Edwards448**. Edwards-curve DSA with Curve448'
+        FALCON-1024: '**FALCON-1024**. Post-quantum FALCON-1024 lattice-based signature
+          scheme'
+        ML-DSA-44: "**ML-DSA-44 (Dilithium)**. Post-quantum Module-Lattice-Based digital\
+          \ signature, NIST FIPS 204 level 2"
+        ML-DSA-65: "**ML-DSA-65 (Dilithium)**. Post-quantum Module-Lattice-Based digital\
+          \ signature, NIST FIPS 204 level 3"
+        ML-DSA-87: "**ML-DSA-87 (Dilithium)**. Post-quantum Module-Lattice-Based digital\
+          \ signature, NIST FIPS 204 level 5"
+        SLH-DSA-SHA2-128S: "**SLH-DSA-SHA2-128S (SPHINCS+)**. Post-quantum stateless\
+          \ hash-based signature, NIST FIPS 205 SHA2-128S"
+        SLH-DSA-SHA2-128F: "**SLH-DSA-SHA2-128F (SPHINCS+)**. Post-quantum stateless\
+          \ hash-based signature, NIST FIPS 205 SHA2-128F"
+        SLH-DSA-SHA2-192S: "**SLH-DSA-SHA2-192S (SPHINCS+)**. Post-quantum stateless\
+          \ hash-based signature, NIST FIPS 205 SHA2-192S"
+        SLH-DSA-SHA2-192F: "**SLH-DSA-SHA2-192F (SPHINCS+)**. Post-quantum stateless\
+          \ hash-based signature, NIST FIPS 205 SHA2-192F"
+        SLH-DSA-SHA2-256S: "**SLH-DSA-SHA2-256S (SPHINCS+)**. Post-quantum stateless\
+          \ hash-based signature, NIST FIPS 205 SHA2-256S"
+        SLH-DSA-SHA2-256F: "**SLH-DSA-SHA2-256F (SPHINCS+)**. Post-quantum stateless\
+          \ hash-based signature, NIST FIPS 205 SHA2-256F"
     SignatureFamilyDeclaration:
       type: object
       description: Signature family a formatting connector serves
@@ -49284,6 +49796,16 @@ components:
       - nameTaken
       - blocked
       - failed
+      x-enumDescriptions:
+        onboarded: '**Onboarded**. The key was onboarded as a new inventory key'
+        joinedExistingKey: '**Joined an existing key**. The private key joined the
+          inventory key that held its public key'
+        nameTaken: "**Name taken**. Another inventory key has the name, so the key\
+          \ was skipped"
+        blocked: '**Blocked**. The key''s state in the key storage or in the inventory
+          stops onboarding until that state changes'
+        failed: "**Failed**. Onboarding the key failed unexpectedly or raced with\
+          \ a change, and a retry may succeed"
     TokenKeyOnboardingResultDto:
       type: object
       description: What became of one selected key
@@ -49338,6 +49860,28 @@ components:
       - unsupportedKeyType
       - unreadable
       - gone
+      x-enumDescriptions:
+        onboardable: '**Onboardable**. The key can be onboarded into the inventory'
+        onboardableIntoKey: '**Onboardable into an existing key**. The platform inventory
+          holds the public key without a token instance. Onboarding adds the private
+          key to that key.'
+        inInventory: '**In inventory**. The platform inventory already holds this
+          key'
+        inInventoryWithoutToken: "**In inventory without token instance**. The platform\
+          \ inventory holds the public key without a token instance, in a key that\
+          \ cannot take this private key."
+        importInProgress: '**Import in progress**. An import that may hold this key
+          is still in progress. Onboarding waits until it settles.'
+        unaddressable: '**Unaddressable**. The connector of the token instance cannot
+          identify this key uniquely by a handle. Onboarding requires such a handle.'
+        refused: '**Refused**. The connector of the token instance can read this key
+          and refuses to let the platform onboard it.'
+        unsupportedKeyType: '**Unsupported key type**. The connector of the token
+          instance cannot operate a key of this type.'
+        unreadable: '**Unreadable in key storage**. The connector of the token instance
+          cannot read this key.'
+        gone: '**No longer in key storage**. The key storage no longer holds this
+          key.'
     KeyRequestType:
       type: string
       enum:
@@ -49734,6 +50278,12 @@ components:
       enum:
       - data
       - dataDigest
+      x-enumDescriptions:
+        data: '**Data**. Each item is the data; a hash-then-sign algorithm computes
+          its digest before signing'
+        dataDigest: "**Data digest**. Each item is already the digest of the data,\
+          \ as the signature algorithm fixes it; the signer signs it without hashing\
+          \ again"
     SignRawResponse:
       type: object
       description: "Signatures of every request item, with what verifies them"
@@ -51031,6 +51581,15 @@ components:
       - privateKey
       - secretKey
       - signingRequest
+      x-enumDescriptions:
+        keyPairWithChain: '**Key pair with chain**. A private key together with its
+          certificate and any issuers found alongside it'
+        certificate: '**Certificate**. A certificate with no private key'
+        privateKey: '**Private key**. A private key with no certificate'
+        secretKey: '**Secret key**. A secret key'
+        signingRequest: "**Signing request**. A certificate signing request. It is\
+          \ reported so a caller can see what a file holds, and is not something the\
+          \ certificate import operation takes in."
     InspectionResponseDto:
       type: object
       description: Entries found in an uploaded file
@@ -51383,6 +51942,14 @@ components:
       - full
       - sinceLastSuccessfulRun
       - lookback
+      x-enumDescriptions:
+        full: '**Full**. Discover everything the target holds'
+        sinceLastSuccessfulRun: "**Since the last successful run**. Discover what\
+          \ was created or changed since the scheduled job's last successful run;\
+          \ available when scheduling. A run that ended with warnings counts as successful,\
+          \ so items it missed may need a full run"
+        lookback: '**Lookback**. Discover what was created or changed within the configured
+          duration before the run starts'
     ScheduleDiscoveryDto:
       type: object
       properties:
@@ -51609,6 +52176,13 @@ components:
       - protocol
       - related-crypto-material
       - unroutable
+      x-enumDescriptions:
+        algorithm: '**Algorithm**'
+        certificate: '**Certificate**'
+        protocol: '**Protocol**'
+        related-crypto-material: '**Related crypto material**'
+        unroutable: "**Unroutable**. Stored only: a component that declares none of\
+          \ the CycloneDX asset types. Never served as an asset's type member"
     PaginationResponseDtoCryptographicAssetDto:
       type: object
       properties:
@@ -51647,6 +52221,15 @@ components:
       - notReady
       - notApplicable
       - unknown
+      x-enumDescriptions:
+        ready: '**PQC ready**. The asset withstands a cryptographically relevant quantum
+          computer'
+        notReady: '**Not PQC ready**. The asset relies on cryptography a quantum computer
+          breaks'
+        notApplicable: '**Not applicable**. Post-quantum migration does not apply
+          to the asset'
+        unknown: '**Unknown**. The rule set cannot classify the asset from the recorded
+          properties'
     CredentialRequestDto:
       type: object
       properties:
@@ -52022,6 +52605,11 @@ components:
           - v2
           - v2_3gpp
           - v3
+          x-enumDescriptions:
+            v2: '**CMPv2**. Implementation of RFC 4210 and RFC 4211 (CMP version 2)'
+            v2_3gpp: '**CMPv2 3GPP**. 3GPP implementation based on CMPv2'
+            v3: "**CMPv3**. Implementation of RFC 9483 (lightweight cmp protocol,\
+              \ CMP version 3)"
       required:
       - name
       - requestProtectionMethod
@@ -52285,6 +52873,10 @@ components:
       - created
       - existing
       - adopted
+      x-enumDescriptions:
+        created: '**Created**. Made by this call'
+        existing: '**Existing**. Already in the inventory; nothing changed'
+        adopted: '**Adopted**. A private key added to an existing public-key record'
     BulkEarlyRenewalRequestDto:
       type: object
       properties:
@@ -52452,6 +53044,11 @@ components:
       - inProgress
       - synced
       - failed
+      x-enumDescriptions:
+        pending: '**Pending**. Asset sync has not started for this record'
+        inProgress: '**In progress**. Asset sync is currently running for this record'
+        synced: '**Synced**. The record''s assets are fully reflected in the inventory'
+        failed: '**Failed**. The last asset sync attempt for this record failed'
     CbomDto:
       type: object
       properties:
@@ -52799,6 +53396,11 @@ components:
       enum:
       - retrying
       - permanentlySkipped
+      x-enumDescriptions:
+        retrying: '**Retrying**. The next sync runs try the entry again'
+        permanentlySkipped: "**Permanently skipped**. The retry budget is spent, so\
+          \ no run picks the entry up to retry it; a run still tries the document\
+          \ if the repository offers it again, and an operator can ask for a new budget"
     PaginationResponseDtoCbomSyncSkipDto:
       type: object
       properties:
@@ -53179,6 +53781,131 @@ components:
       - requestEarlyRenewal
       - listCertificateProfiles
       - listCas
+      x-enumDescriptions:
+        unknown: '**Unknown**'
+        list: '**List**'
+        detail: '**Detail**'
+        create: '**Create**'
+        update: '**Update**'
+        delete: '**Delete**'
+        forceDelete: '**Force delete**'
+        add: '**Add**'
+        remove: '**Remove**'
+        resolve: '**Resolve**'
+        unresolve: '**Unresolve**'
+        request: '**Request**'
+        register: '**Register**'
+        enable: '**Enable**'
+        disable: '**Disable**'
+        activate: '**Activate**'
+        deactivate: '**Deactivate**'
+        listAssociations: '**List associations**'
+        associate: '**Associate**'
+        disassociate: '**Disassociate**'
+        history: '**History**'
+        summary: '**Summary**'
+        listRules: '**List rules**'
+        getComplianceResult: '**Get compliance result**'
+        checkCompliance: '**Check compliance**'
+        checkValidation: '**Check validation**'
+        issue: '**Issue**'
+        renew: '**Renew**'
+        rekey: '**Rekey**'
+        revoke: '**Revoke**'
+        export: '**Export**'
+        import: '**Import**'
+        onboard: '**Onboard**'
+        inspect: '**Inspect**'
+        getStatus: '**Get status**'
+        getContent: '**Get content**'
+        getChain: '**Get chain**'
+        download: '**Download**'
+        downloadChain: '**Download chain**'
+        getProtocolInfo: '**Get protocol info**'
+        listProtocolCertificates: '**List protocol certificates**'
+        updateProtocolIssueProfile: '**Update protocol issue profile**'
+        activateProtocol: '**Activate protocol**'
+        deactivateProtocol: '**Deactivate protocol**'
+        acmeDirectory: '**ACME directory**'
+        acmeNonce: '**ACME nonce**'
+        acmeKeyRollover: '**ACME key rollover**'
+        acmeValidate: '**ACME validate**'
+        acmeFinalize: '**ACME finalize**'
+        scepCaCapabilities: '**SCEP CA Capabilities**'
+        scepCertificatePoll: '**SCEP Certificate Poll**'
+        scepTransactionCheck: '**SCEP Transaction check**'
+        cmpConfirm: '**CMP confirm**'
+        estCsrAttributes: '**EST CSR attributes**'
+        estServerKeyGeneration: '**EST server-side key generation**'
+        upload: '**Upload**'
+        sync: '**Sync**'
+        retry: "**Retry**. Operator-driven retry of work the platform had given up\
+          \ on: it is queued to be attempted again, with a full budget where the work\
+          \ has one."
+        compromise: '**Compromise**'
+        destroy: '**Destroy**'
+        updateKeyUsage: '**Update key usage**'
+        listKeyRequestTypes: '**List key request types**'
+        encrypt: '**Encrypt**'
+        decrypt: '**Decrypt**'
+        sign: '**Sign**'
+        verify: '**Verify**'
+        randomData: '**Generate random data**'
+        pushToLocation: '**Push to location**'
+        removeFromLocation: '**Remove from location**'
+        issueInLocation: '**Issue in location**'
+        renewInLocation: '**Renew in location**'
+        connect: '**Connect**'
+        reconnect: '**Reconnect**'
+        checkHealth: '**Check health**'
+        getConnectorInfo: '**Get Connector info**'
+        statistics: '**Statistics**'
+        approve: '**Approve**'
+        approveOverride: '**Approve override**'
+        reject: '**Reject**'
+        rejectOverride: '**Reject override**'
+        login: '**Login**'
+        logout: '**Logout**'
+        authentication: '**Authentication**'
+        getUserProfile: '**Get user profile**'
+        updateUserProfile: '**Update user profile**'
+        identify: '**Identify**'
+        markAsRead: '**Mark as read**'
+        getPermissions: '**Get permissions**'
+        getObjectPermissions: '**Get object permissions**'
+        updatePermissions: '**Update permissions**'
+        updateObjectPermissions: '**Update object permissions**'
+        schedule: '**Schedule**'
+        listAttributes: '**List attributes**'
+        listResources: '**List resources**'
+        validateAttributes: '**Validate attributes**'
+        attributeCallback: '**Attribute callback**'
+        updateAttributeResources: '**Update attribute resources**'
+        updateAttributeContent: '**Update attribute content**'
+        deleteAttributeContent: '**Delete attribute content**'
+        promoteMetadata: '**Promote metadata**'
+        archive: '**Archive certificate**'
+        unarchive: '**Unarchive certificate**'
+        finalizeIssue: "**Finalize certificate issuance**. Operator-driven finalization\
+          \ of an asynchronous issuance: the externally-issued certificate is uploaded\
+          \ and the certificate moves from PENDING_ISSUE to ISSUED."
+        confirmRevoke: "**Confirm certificate revocation**. Operator-driven confirmation\
+          \ of an asynchronous revocation: the certificate moves from PENDING_REVOKE\
+          \ to REVOKED."
+        stop: "**Stop discovery run**. Suspend an in-progress discovery run, keeping\
+          \ already-staged items and the provider-side checkpoint needed to resume\
+          \ it."
+        resume: '**Resume discovery run**. Continue a stopped discovery run from its
+          provider-side checkpoint.'
+        cancel: "**Cancel operation**. Cancel an in-flight operation: an asynchronous\
+          \ certificate issuance or revocation (PENDING_ISSUE -> FAILED, PENDING_REVOKE\
+          \ -> ISSUED), or a discovery run, which is abandoned for good."
+        getAssociations: '**Get associations**'
+        listVersions: '**List versions**'
+        getProxyInstallation: '**Get proxy installation instructions**'
+        requestEarlyRenewal: '**Request early renewal**'
+        listCertificateProfiles: '**List Certificate profiles**'
+        listCas: '**List CAs**'
     OperationResult:
       type: string
       enum:
@@ -54302,6 +55029,10 @@ components:
       - inProgress
       - succeeded
       - failed
+      x-enumDescriptions:
+        inProgress: '**In Progress**. The platform deployment is queued or running'
+        succeeded: '**Succeeded**. The platform deployed the trusted certificates'
+        failed: '**Failed**. The platform deployment failed'
     TrustedCertificateLastApplyDto:
       type: object
       description: The last deployment of the trusted certificates to the platform
@@ -54350,6 +55081,11 @@ components:
       - provisioning
       - deployment
       - none
+      x-enumDescriptions:
+        provisioning: '**Provisioning**. Platform trust is managed from ILM'
+        deployment: '**Deployment**. Platform trust comes from the deployment configuration
+          and is read-only in ILM'
+        none: '**None**. No platform trust source is configured'
     TrustedCertificateSyncDto:
       type: object
       description: "Health of platform trust in ILM: with the provisioning source,\
@@ -54402,6 +55138,11 @@ components:
       - RENEW
       - REVOKE
       - REGISTER
+      x-enumDescriptions:
+        ISSUE: '**Issue**. Issue a new certificate'
+        RENEW: '**Renew**. Renew an existing certificate'
+        REVOKE: '**Revoke**. Revoke a certificate'
+        REGISTER: '**Register**. Register (pre-enroll) a certificate before issuance'
     OperationSupport:
       type: object
       description: Per-operation support flags for an authority/RA profile.
@@ -54471,6 +55212,15 @@ components:
       - DOWN
       - OUT_OF_SERVICE
       - UNKNOWN
+      x-enumDescriptions:
+        UP: '**Up**. The service (or component) is fully operational and healthy.'
+        DEGRADED: '**Degraded**. The service is working but with reduced functionality
+          or performance.'
+        DOWN: '**Down**. The service (or component) is not functioning correctly and
+          is unavailable.'
+        OUT_OF_SERVICE: "**Out of Service**. The service (or component) is intentionally\
+          \ out of service (e.g., disabled, under maintenance)."
+        UNKNOWN: '**Unknown**. The health state cannot be determined.'
     ComplianceProfileListDto:
       type: object
       properties:
@@ -55272,6 +56022,11 @@ components:
       - 7d
       - 30d
       - 90d
+      x-enumDescriptions:
+        "24h": "**Last 24 hours**. Signings over the last 24 hours, bucketed hourly"
+        "7d": "**Last 7 days**. Signings over the last 7 days, bucketed daily"
+        "30d": "**Last 30 days**. Signings over the last 30 days, bucketed daily"
+        "90d": "**Last 90 days**. Signings over the last 90 days, bucketed daily"
     SigningRecordStatisticsDto:
       type: object
       description: Signing Records dashboard statistics
@@ -55742,6 +56497,12 @@ components:
       - unavailable
       - invalid
       - tooLarge
+      x-enumDescriptions:
+        unavailable: '**Unavailable**. The configured JWK Set endpoint could not be
+          reached or returned an unsuccessful response'
+        invalid: '**Invalid**. The configured JWK Set or one of its keys is invalid'
+        tooLarge: '**Too large**. The configured JWK Set response exceeded the supported
+          size limit'
     OAuth2ProviderSettingsResponseDto:
       type: object
       properties:
@@ -56808,6 +57569,11 @@ components:
       - info
       - warning
       - error
+      x-enumDescriptions:
+        info: "**Info**. Worth recording, but nothing went wrong."
+        warning: "**Warning**. Something was skipped or degraded, or the run was cancelled\
+          \ without a user asking for it."
+        error: "**Error**. Something failed outright, such as the run itself."
     PaginationResponseDtoDiscoveryMessageDto:
       type: object
       properties:
@@ -57539,6 +58305,15 @@ components:
       - decided
       - resolved
       - failed
+      x-enumDescriptions:
+        notMatched: '**Not matched**. The rule''s condition did not hold for the asset'
+        matched: "**Matched**. The rule's condition held, and a rule ranked ahead\
+          \ of it decided"
+        decided: '**Decided**. The rule''s condition held and its verdict is the asset''s'
+        resolved: '**Resolved**. The rule''s condition held and the verdict is the
+          one stored on another inventory asset the asset refers to'
+        failed: "**Failed**. The rule set could not be evaluated against the asset's\
+          \ recorded properties, so no rule decided"
     HealthDto:
       type: object
       properties:
@@ -57889,6 +58664,11 @@ components:
           - v2
           - v2_3gpp
           - v3
+          x-enumDescriptions:
+            v2: '**CMPv2**. Implementation of RFC 4210 and RFC 4211 (CMP version 2)'
+            v2_3gpp: '**CMPv2 3GPP**. 3GPP implementation based on CMPv2'
+            v3: "**CMPv3**. Implementation of RFC 9483 (lightweight cmp protocol,\
+              \ CMP version 3)"
         description:
           type: string
           description: CMP Profile description
@@ -57916,11 +58696,17 @@ components:
       enum:
       - raw
       - pkcs7
+      x-enumDescriptions:
+        raw: "**Raw**. Raw certificate format, extension based on encoding"
+        pkcs7: '**PKCS#7**. PKCS#7 certificate format'
     CertificateFormatEncoding:
       type: string
       enum:
       - pem
       - der
+      x-enumDescriptions:
+        pem: '**PEM**. PEM certificate format encoding'
+        der: '**DER**. DER certificate format encoding'
     CertificateDownloadResponseDto:
       type: object
       properties:

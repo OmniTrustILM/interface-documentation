@@ -2213,6 +2213,10 @@ components:
       - X.509
       - SSH
       - CVC
+      x-enumDescriptions:
+        X.509: '**X.509**'
+        SSH: '**SSH**'
+        CVC: "**CVC**. Card verifiable certificate, BSI TR-03110 Part 3"
     CertificateUploadSettingsUpdateDto:
       type: object
       properties:
@@ -3507,6 +3511,9 @@ components:
       enum:
       - none
       - encrypted
+      x-enumDescriptions:
+        none: '**No Protection**. Attribute content is in plain text'
+        encrypted: '**Encrypted**. Attribute content is encrypted by a PBE cipher'
     RangeAttributeConstraint:
       type: object
       description: Range attribute constraint to specify boundaries for integer value
@@ -4182,6 +4189,9 @@ components:
       enum:
       - light
       - dark
+      x-enumDescriptions:
+        light: '**Light**. Branded light theme'
+        dark: '**Dark**. Branded dark theme'
     AuditLoggingSettingsDto:
       type: object
       properties:
@@ -4260,6 +4270,21 @@ components:
       - secrets
       - signing
       - workflows
+      x-enumDescriptions:
+        approvals: '**Approvals**'
+        auth: '**Auth**. Authentication and authorization module'
+        certificates: '**Certificates**. Certificates management and operations'
+        keys: '**Cryptographic keys**. Cryptographic keys management and operations'
+        compliance: '**Compliance**'
+        core: "**Core**. Core functionality including connectors, credentials and\
+          \ attributes"
+        discovery: '**Discovery**. Discovery of different resources'
+        entities: '**Entities**. Entities and locations management'
+        protocols: '**Protocols**. Protocols management and operations'
+        scheduler: '**Scheduler**. Scheduled jobs and tasks'
+        secrets: '**Secrets**. Secrets management and operations'
+        signing: '**Signing**. Signing management and operations'
+        workflows: '**Workflows**. Workflows management'
     Resource:
       type: string
       enum:
@@ -4405,6 +4430,49 @@ components:
       - cbom_synced
       - crypto_asset_pqc_not_ready
       - scheduled_job_finished
+      x-enumDescriptions:
+        certificate_status_changed: '**Certificate validation status changed**. Event
+          when the certificate changes validation status with detail about the certificate'
+        certificate_action_performed: "**Certificate action performed**. Event after\
+          \ certificate action (e.g.: issue, renew, rekey, revoke, etc.) was completed\
+          \ with detail about its execution"
+        certificate_discovered: '**Certificate discovered**. Event when the certificate
+          has been newly discovered by some discovery'
+        certificate_expiring: '**Certificate expiring**. Event to trigger actions
+          associated with expiring certificates without renewal'
+        certificate_renewal_due: "**Certificate renewal due**. Event when the renewal\
+          \ window of a certificate has opened, carrying the window, its source and\
+          \ whether the renewal was brought forward"
+        certificate_not_compliant: "**Certificate not compliant**. Event when the\
+          \ certificate is evaluated as not compliant. While it stays not compliant,\
+          \ it is raised again if a notification profile that notified about it sets\
+          \ frequency or repetitions, and the triggers on the event run on every raise."
+        certificate_uploaded: '**Certificate uploaded**. Event when the certificate
+          has been uploaded'
+        certificate_registered: "**Certificate registered**. Event when a certificate\
+          \ has been successfully pre-registered, carrying the credential and completion\
+          \ deadline to complete issuance"
+        discovery_finished: '**Discovery Finished**. Event when discovery has been
+          finished.'
+        approval_requested: '**Approval requested**. Event about requesting approval
+          on specific operation defined by current approval step'
+        approval_closed: '**Approval closed**. Event after approval was closed informing
+          about the result of approval process'
+        comment_created: "**Comment created**. Event when a comment or reply is posted\
+          \ on an object, with the host resource, object and comment detail"
+        comment_resolved: "**Comment resolved**. Event when a comment thread is resolved\
+          \ or reopened, with the host resource, object, thread and acting user; the\
+          \ resolved flag in the payload distinguishes the two"
+        cbom_synced: "**CBOM synced**. Event after a CBOM's cryptographic assets are\
+          \ ingested for the first time. Raised once per CBOM UUID: retries and recovery\
+          \ do not raise it again, a superseded document raises none, and a new document\
+          \ version is a new CBOM with its own event"
+        crypto_asset_pqc_not_ready: '**Cryptographic asset not PQC ready**. Event
+          when a cryptographic asset first receives a NOT_READY verdict or its last
+          decided verdict changes to NOT_READY. UNKNOWN preserves the last decided
+          verdict; repeated NOT_READY assessments do not raise another event'
+        scheduled_job_finished: '**Scheduled job finished**. Notification about scheduled
+          job execution finished with result and detail of its execution'
     AuthenticationSettingsUpdateDto:
       type: object
       properties:
@@ -4689,6 +4757,14 @@ components:
       - extendedKeyUsage
       - certificateExtension
       - generic
+      x-enumDescriptions:
+        rdnAttributeType: '**RDN Attribute Type**. OID for a type of attribute that
+          can appear in DN'
+        extendedKeyUsage: '**Extended Key Usage**. OID specifying key purpose in Extended
+          Key Usage extension'
+        certificateExtension: '**Certificate Extension**. OID for a custom X.509 certificate
+          extension with typed value encoding'
+        generic: '**Generic**. Generic OID for general use'
     RdnAttributeTypeOidPropertiesDto:
       allOf:
       - $ref: "#/components/schemas/AdditionalOidPropertiesDto"
@@ -4828,6 +4904,18 @@ components:
       - available
       - unavailable
       - replaced
+      x-enumDescriptions:
+        available: "**Available**. The field is in the catalogue and, for an attribute,\
+          \ is still backed by a definition the column or filter was bound to"
+        unavailable: "**Unavailable**. The column or filter cannot be used as stored:\
+          \ the catalogue has no field under this identifier for the caller, for example\
+          \ because the attribute was deleted; no current definition backs the attribute;\
+          \ or the listing can no longer use the entry, as with a column it cannot\
+          \ display or a filter whose condition the field no longer accepts"
+        replaced: "**Replaced**. The catalogue has a field under this identifier,\
+          \ but it is backed only by attribute definitions other than the ones the\
+          \ column or filter was bound to, so it is not the field the view was saved\
+          \ with"
     ListViewFilterDto:
       type: object
       properties:
@@ -5584,6 +5672,131 @@ components:
       - requestEarlyRenewal
       - listCertificateProfiles
       - listCas
+      x-enumDescriptions:
+        unknown: '**Unknown**'
+        list: '**List**'
+        detail: '**Detail**'
+        create: '**Create**'
+        update: '**Update**'
+        delete: '**Delete**'
+        forceDelete: '**Force delete**'
+        add: '**Add**'
+        remove: '**Remove**'
+        resolve: '**Resolve**'
+        unresolve: '**Unresolve**'
+        request: '**Request**'
+        register: '**Register**'
+        enable: '**Enable**'
+        disable: '**Disable**'
+        activate: '**Activate**'
+        deactivate: '**Deactivate**'
+        listAssociations: '**List associations**'
+        associate: '**Associate**'
+        disassociate: '**Disassociate**'
+        history: '**History**'
+        summary: '**Summary**'
+        listRules: '**List rules**'
+        getComplianceResult: '**Get compliance result**'
+        checkCompliance: '**Check compliance**'
+        checkValidation: '**Check validation**'
+        issue: '**Issue**'
+        renew: '**Renew**'
+        rekey: '**Rekey**'
+        revoke: '**Revoke**'
+        export: '**Export**'
+        import: '**Import**'
+        onboard: '**Onboard**'
+        inspect: '**Inspect**'
+        getStatus: '**Get status**'
+        getContent: '**Get content**'
+        getChain: '**Get chain**'
+        download: '**Download**'
+        downloadChain: '**Download chain**'
+        getProtocolInfo: '**Get protocol info**'
+        listProtocolCertificates: '**List protocol certificates**'
+        updateProtocolIssueProfile: '**Update protocol issue profile**'
+        activateProtocol: '**Activate protocol**'
+        deactivateProtocol: '**Deactivate protocol**'
+        acmeDirectory: '**ACME directory**'
+        acmeNonce: '**ACME nonce**'
+        acmeKeyRollover: '**ACME key rollover**'
+        acmeValidate: '**ACME validate**'
+        acmeFinalize: '**ACME finalize**'
+        scepCaCapabilities: '**SCEP CA Capabilities**'
+        scepCertificatePoll: '**SCEP Certificate Poll**'
+        scepTransactionCheck: '**SCEP Transaction check**'
+        cmpConfirm: '**CMP confirm**'
+        estCsrAttributes: '**EST CSR attributes**'
+        estServerKeyGeneration: '**EST server-side key generation**'
+        upload: '**Upload**'
+        sync: '**Sync**'
+        retry: "**Retry**. Operator-driven retry of work the platform had given up\
+          \ on: it is queued to be attempted again, with a full budget where the work\
+          \ has one."
+        compromise: '**Compromise**'
+        destroy: '**Destroy**'
+        updateKeyUsage: '**Update key usage**'
+        listKeyRequestTypes: '**List key request types**'
+        encrypt: '**Encrypt**'
+        decrypt: '**Decrypt**'
+        sign: '**Sign**'
+        verify: '**Verify**'
+        randomData: '**Generate random data**'
+        pushToLocation: '**Push to location**'
+        removeFromLocation: '**Remove from location**'
+        issueInLocation: '**Issue in location**'
+        renewInLocation: '**Renew in location**'
+        connect: '**Connect**'
+        reconnect: '**Reconnect**'
+        checkHealth: '**Check health**'
+        getConnectorInfo: '**Get Connector info**'
+        statistics: '**Statistics**'
+        approve: '**Approve**'
+        approveOverride: '**Approve override**'
+        reject: '**Reject**'
+        rejectOverride: '**Reject override**'
+        login: '**Login**'
+        logout: '**Logout**'
+        authentication: '**Authentication**'
+        getUserProfile: '**Get user profile**'
+        updateUserProfile: '**Update user profile**'
+        identify: '**Identify**'
+        markAsRead: '**Mark as read**'
+        getPermissions: '**Get permissions**'
+        getObjectPermissions: '**Get object permissions**'
+        updatePermissions: '**Update permissions**'
+        updateObjectPermissions: '**Update object permissions**'
+        schedule: '**Schedule**'
+        listAttributes: '**List attributes**'
+        listResources: '**List resources**'
+        validateAttributes: '**Validate attributes**'
+        attributeCallback: '**Attribute callback**'
+        updateAttributeResources: '**Update attribute resources**'
+        updateAttributeContent: '**Update attribute content**'
+        deleteAttributeContent: '**Delete attribute content**'
+        promoteMetadata: '**Promote metadata**'
+        archive: '**Archive certificate**'
+        unarchive: '**Unarchive certificate**'
+        finalizeIssue: "**Finalize certificate issuance**. Operator-driven finalization\
+          \ of an asynchronous issuance: the externally-issued certificate is uploaded\
+          \ and the certificate moves from PENDING_ISSUE to ISSUED."
+        confirmRevoke: "**Confirm certificate revocation**. Operator-driven confirmation\
+          \ of an asynchronous revocation: the certificate moves from PENDING_REVOKE\
+          \ to REVOKED."
+        stop: "**Stop discovery run**. Suspend an in-progress discovery run, keeping\
+          \ already-staged items and the provider-side checkpoint needed to resume\
+          \ it."
+        resume: '**Resume discovery run**. Continue a stopped discovery run from its
+          provider-side checkpoint.'
+        cancel: "**Cancel operation**. Cancel an in-flight operation: an asynchronous\
+          \ certificate issuance or revocation (PENDING_ISSUE -> FAILED, PENDING_REVOKE\
+          \ -> ISSUED), or a discovery run, which is abandoned for good."
+        getAssociations: '**Get associations**'
+        listVersions: '**List versions**'
+        getProxyInstallation: '**Get proxy installation instructions**'
+        requestEarlyRenewal: '**Request early renewal**'
+        listCertificateProfiles: '**List Certificate profiles**'
+        listCas: '**List CAs**'
     OperationResult:
       type: string
       enum:
@@ -5806,6 +6019,11 @@ components:
       - 7d
       - 30d
       - 90d
+      x-enumDescriptions:
+        "24h": "**Last 24 hours**. Signings over the last 24 hours, bucketed hourly"
+        "7d": "**Last 7 days**. Signings over the last 7 days, bucketed daily"
+        "30d": "**Last 30 days**. Signings over the last 30 days, bucketed daily"
+        "90d": "**Last 90 days**. Signings over the last 90 days, bucketed daily"
     SigningRecordStatisticsDto:
       type: object
       description: Signing Records dashboard statistics
@@ -6179,6 +6397,12 @@ components:
       - unavailable
       - invalid
       - tooLarge
+      x-enumDescriptions:
+        unavailable: '**Unavailable**. The configured JWK Set endpoint could not be
+          reached or returned an unsuccessful response'
+        invalid: '**Invalid**. The configured JWK Set or one of its keys is invalid'
+        tooLarge: '**Too large**. The configured JWK Set response exceeded the supported
+          size limit'
     OAuth2ProviderSettingsResponseDto:
       type: object
       properties:

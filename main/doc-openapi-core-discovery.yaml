@@ -1419,6 +1419,10 @@ components:
       - X.509
       - SSH
       - CVC
+      x-enumDescriptions:
+        X.509: '**X.509**'
+        SSH: '**SSH**'
+        CVC: "**CVC**. Card verifiable certificate, BSI TR-03110 Part 3"
     CodeBlockAttributeContentData:
       type: object
       properties:
@@ -1790,6 +1794,14 @@ components:
       - full
       - sinceLastSuccessfulRun
       - lookback
+      x-enumDescriptions:
+        full: '**Full**. Discover everything the target holds'
+        sinceLastSuccessfulRun: "**Since the last successful run**. Discover what\
+          \ was created or changed since the scheduled job's last successful run;\
+          \ available when scheduling. A run that ended with warnings counts as successful,\
+          \ so items it missed may need a full run"
+        lookback: '**Lookback**. Discover what was created or changed within the configured
+          duration before the run starts'
     FileAttributeContentData:
       type: object
       properties:
@@ -2094,6 +2106,9 @@ components:
       enum:
       - none
       - encrypted
+      x-enumDescriptions:
+        none: '**No Protection**. Attribute content is in plain text'
+        encrypted: '**Encrypted**. Attribute content is encrypted by a PBE cipher'
     RangeAttributeConstraint:
       type: object
       description: Range attribute constraint to specify boundaries for integer value
@@ -2836,6 +2851,8 @@ components:
       - desc
     ConnectorInterface:
       type: string
+      description: Code of a connector interface. A common interface is shared by
+        all connectors. A functional interface provides one connector capability.
       enum:
       - info
       - health
@@ -2850,6 +2867,22 @@ components:
       - notification
       - secret
       - signatureFormatting
+      x-enumDescriptions:
+        info: '**Info** (common)'
+        health: '**Health** (common)'
+        metrics: '**Metrics** (common)'
+        attributes: '**Attributes** (common)'
+        authority: '**Authority** (functional)'
+        discovery: '**Discovery** (functional)'
+        entity: '**Entity** (functional)'
+        compliance: '**Compliance** (functional)'
+        cryptography: '**Cryptography** (functional)'
+        keyLifecycle: '**Key Lifecycle** (functional). Key lifecycle hooks for binding
+          and certifying keys under a signature activation module.'
+        notification: '**Notification** (functional)'
+        secret: '**Secret** (functional)'
+        signatureFormatting: '**Signature Formatting** (functional). Formatting of
+          digital signatures.'
     ConnectorInterfaceDto:
       type: object
       description: "An interface a connector implements: its code, its version, and\
@@ -3008,6 +3041,11 @@ components:
       - cancelled
     FeatureFlag:
       type: string
+      description: "Capability or restriction advertised by a connector on one of\
+        \ its interfaces, beyond the version contract. An enforced flag applies only\
+        \ when the connector lists the flag for that interface; Core checks the flag\
+        \ before invoking a flag-dependent operation. An informational flag only advertises:\
+        \ Core handles its behavior whether the connector lists it or not."
       enum:
       - stateless
       - openMetrics
@@ -3028,6 +3066,94 @@ components:
       - discoveryStopResume
       - certificateRenewalInfo
       - discoveryIncremental
+      x-enumDescriptions:
+        stateless: '**Stateless** (informational; any interface). A stateless connector
+          does not require persistence layer (e.g. database)'
+        openMetrics: '**OpenMetrics** (informational; `metrics` interface). Metrics
+          are exposed in OpenMetrics format'
+        asynchronous: '**Asynchronous** (enforced; `cryptography` interface). Supports
+          asynchronous operations'
+        keyImport: "**Key Import** (enforced; `cryptography` interface). Supports\
+          \ importing key material supplied as a protected PKCS#8 envelope into the\
+          \ technology. A request carrying the envelope and the passphrase that opens\
+          \ it is as sensitive as the key itself: the transport is trusted with it\
+          \ as it is with connector credentials, and the request must not outlive\
+          \ its operation, so over a message broker it expires with the operation\
+          \ timeout."
+        keyExport: "**Key Export** (enforced; `cryptography` interface). Supports\
+          \ exporting key material as a protected PKCS#8 envelope; only keys created\
+          \ or imported as exportable can be exported. A connector declaring this\
+          \ must publish the reserved keyExportable attribute in its create-key attribute\
+          \ schema: a v3 data attribute named keyExportable with boolean content,\
+          \ exactly one content item, required, defaulting to false. It carries the\
+          \ exportable intent at creation time, so key creation needs no field of\
+          \ its own, and it participates in keyCreationId replay equivalence like\
+          \ any other create-key attribute. The connector maps it to the technology's\
+          \ own extractability control, which is set once when the key is created\
+          \ and never raised afterwards. The export request carries the passphrase\
+          \ and the response the envelope it protects, so together they are as sensitive\
+          \ as the key itself: the transport is trusted with them as it is with connector\
+          \ credentials, and the request must not outlive its operation, so over a\
+          \ message broker it expires with the operation timeout."
+        unlistableToken: "**Unlistable Token** (enforced; `cryptography` interface).\
+          \ Declares that no token of the connector can list the keys it holds, as\
+          \ with a technology whose API has no listing. The connector refuses key\
+          \ listing and resolution. The platform onboards none of the tokens' keys\
+          \ and refuses to remove a key from the inventory while it stays on the token,\
+          \ because a removed key could not be onboarded again. A connector without\
+          \ this flag must list and resolve the keys of every type it can list."
+        dataDigestSigning: "**Data Digest Signing** (enforced; `cryptography` interface).\
+          \ Signs items that are already digests without hashing them again: accepts\
+          \ signatureInputMode dataDigest on the sign request"
+        signerBoundAtCreation: "**Signer Bound at Creation** (enforced; `keyLifecycle`\
+          \ interface). Supports binding a key pair to its signer when the key is\
+          \ created. The connector lists its signer attributes like any other connector,\
+          \ and the create-key attributes of a new key pair carry their values; on\
+          \ a rekey the platform states the replaced key's signer in the reserved\
+          \ boundSigner attribute instead, which the connector must publish in its\
+          \ create-key attribute schema. The connector must refuse a request carrying\
+          \ both and must return the canonical signer with every key pair it creates.\
+          \ Every key pair of such a connector is bound, and its listing and resolution\
+          \ must report a bound key pair as refused where they would report it as\
+          \ available. The flag excludes keyImport, whose keys arrive without a signer,\
+          \ and the platform refuses a connector declaring both. A key of any other\
+          \ connector binds at its first certificate request."
+        secretVersioning: "**Secret Versioning** (enforced; `secret` interface). Supports\
+          \ versioning of secrets, allowing to keep track of history of secrets."
+        secretRotation: '**Secret Rotation** (enforced; `secret` interface). Supports
+          triggering rotation of secrets'
+        timestamping: "**Timestamping** (enforced; `signatureFormatting` interface).\
+          \ Selects the dedicated timestamping workflow, which issues RFC 3161 time-stamp\
+          \ tokens. A signature formatting connector advertises exactly one of the\
+          \ timestamping and contentSigning flags."
+        contentSigning: '**Content Signing** (enforced; `signatureFormatting` interface).
+          Selects the content-signing workflow in every family the connector declares.
+          A signature formatting connector advertises exactly one of the timestamping
+          and contentSigning flags.'
+        certificateRegistration: "**Certificate Registration** (enforced; `authority`\
+          \ interface). Supports pre-registering a certificate's identity (Subject\
+          \ DN, SAN, extensions) at the upstream CA before a CSR exists"
+        certificateStatusPolling: '**Certificate Status Polling** (enforced; `authority`
+          interface). Supports being polled for asynchronous operation completion;
+          the platform polls the status endpoint rather than relying on out-of-band/manual
+          completion'
+        certificateRequestStructured: "**Structured Certificate Request** (enforced;\
+          \ `authority` interface). Accepts the structured requestContent model (typed\
+          \ RDNs, SANs, extensions) on register/issue/renew instead of only the flat\
+          \ subjectDn/subjectAltName/extensions fields"
+        certificateIdentityOverride: "**Certificate Identity Override** (enforced;\
+          \ `authority` interface). Applies an authoritative platform-supplied identity\
+          \ to a forwarded CSR per the CA technology (EJBCA End Entity override; CRMF\
+          \ raVerified), without the platform stripping or re-signing the CSR"
+        discoveryStopResume: '**Discovery Stop and Resume** (enforced; `discovery`
+          interface). Supports pausing a running discovery with a resumable checkpoint
+          and resuming it later'
+        certificateRenewalInfo: '**Certificate Renewal Information** (enforced; `authority`
+          interface). Supports reporting the renewal window suggested by the certificate
+          authority for an issued certificate'
+        discoveryIncremental: '**Incremental Discovery** (enforced; `discovery` interface).
+          Honours discoverSince on initiate and discovers only items created or changed
+          since then'
     DiscoveryDeliveryMode:
       type: string
       description: "How a run's discovered items and position travel between connector\
@@ -3329,6 +3455,49 @@ components:
       - cbom_synced
       - crypto_asset_pqc_not_ready
       - scheduled_job_finished
+      x-enumDescriptions:
+        certificate_status_changed: '**Certificate validation status changed**. Event
+          when the certificate changes validation status with detail about the certificate'
+        certificate_action_performed: "**Certificate action performed**. Event after\
+          \ certificate action (e.g.: issue, renew, rekey, revoke, etc.) was completed\
+          \ with detail about its execution"
+        certificate_discovered: '**Certificate discovered**. Event when the certificate
+          has been newly discovered by some discovery'
+        certificate_expiring: '**Certificate expiring**. Event to trigger actions
+          associated with expiring certificates without renewal'
+        certificate_renewal_due: "**Certificate renewal due**. Event when the renewal\
+          \ window of a certificate has opened, carrying the window, its source and\
+          \ whether the renewal was brought forward"
+        certificate_not_compliant: "**Certificate not compliant**. Event when the\
+          \ certificate is evaluated as not compliant. While it stays not compliant,\
+          \ it is raised again if a notification profile that notified about it sets\
+          \ frequency or repetitions, and the triggers on the event run on every raise."
+        certificate_uploaded: '**Certificate uploaded**. Event when the certificate
+          has been uploaded'
+        certificate_registered: "**Certificate registered**. Event when a certificate\
+          \ has been successfully pre-registered, carrying the credential and completion\
+          \ deadline to complete issuance"
+        discovery_finished: '**Discovery Finished**. Event when discovery has been
+          finished.'
+        approval_requested: '**Approval requested**. Event about requesting approval
+          on specific operation defined by current approval step'
+        approval_closed: '**Approval closed**. Event after approval was closed informing
+          about the result of approval process'
+        comment_created: "**Comment created**. Event when a comment or reply is posted\
+          \ on an object, with the host resource, object and comment detail"
+        comment_resolved: "**Comment resolved**. Event when a comment thread is resolved\
+          \ or reopened, with the host resource, object, thread and acting user; the\
+          \ resolved flag in the payload distinguishes the two"
+        cbom_synced: "**CBOM synced**. Event after a CBOM's cryptographic assets are\
+          \ ingested for the first time. Raised once per CBOM UUID: retries and recovery\
+          \ do not raise it again, a superseded document raises none, and a new document\
+          \ version is a new CBOM with its own event"
+        crypto_asset_pqc_not_ready: '**Cryptographic asset not PQC ready**. Event
+          when a cryptographic asset first receives a NOT_READY verdict or its last
+          decided verdict changes to NOT_READY. UNKNOWN preserves the last decided
+          verdict; repeated NOT_READY assessments do not raise another event'
+        scheduled_job_finished: '**Scheduled job finished**. Notification about scheduled
+          job execution finished with result and detail of its execution'
     ResponseMetadataDto:
       type: object
       description: Request attribute to send attribute content for object
@@ -3528,6 +3697,11 @@ components:
       - info
       - warning
       - error
+      x-enumDescriptions:
+        info: "**Info**. Worth recording, but nothing went wrong."
+        warning: "**Warning**. Something was skipped or degraded, or the run was cancelled\
+          \ without a user asking for it."
+        error: "**Error**. Something failed outright, such as the run itself."
     PaginationResponseDtoDiscoveryMessageDto:
       type: object
       properties:
@@ -3708,6 +3882,21 @@ components:
       - SPHINCS+
       - AES
       - Unknown
+      x-enumDescriptions:
+        RSA: '**RSA**. Rivest–Shamir–Adleman'
+        ECDSA: '**ECDSA**. Elliptic Curve Digital Signature Algorithm'
+        FALCON: '**FALCON**. Fast Fourier lattice-based compact signatures over NTRU'
+        ML-DSA: "**ML-DSA**. Post-quantum Module-Lattice-Based digital signature algorithm\
+          \ standardized by NIST, also known as CRYSTALS-Dilithium"
+        SLH-DSA: "**SLH-DSA**. Post-quantum stateless hash-based digital signature\
+          \ scheme standardized by NIST, also known as SPHINCS+"
+        ML-KEM: "**ML-KEM**. Post-quantum Module-Lattice-Based Key-Encapsulation mechanism\
+          \ and the primary KEM standardized by NIST, also known as CRYSTALS-Kyber"
+        CRYSTALS-Dilithium: '**CRYSTALS-Dilithium**. Post-quantum lattice-based signature
+          scheme'
+        SPHINCS+: '**SPHINCS+**. Post-quantum stateless hash-based signature scheme'
+        AES: '**AES**. Advanced Encryption Standard'
+        Unknown: '**Unknown**. Key algorithm not recognized'
     KeyDescriptionDto:
       type: object
       description: "Algorithm, parameter set and size of a discovered key, as the\
@@ -3739,6 +3928,17 @@ components:
       - EncryptedPrivateKeyInfo
       - Custom
       - AlgorithmIdentifier
+      x-enumDescriptions:
+        Raw: '**Raw**. Encoded key in raw format'
+        SubjectPublicKeyInfo: '**SubjectPublicKeyInfo**. DER-encoded ASN.1 SubjectPublicKeyInfo
+          of the public key'
+        PrivateKeyInfo: '**PrivateKeyInfo**. DER-encoded ASN.1 PrivateKeyInfo of the
+          private key'
+        EncryptedPrivateKeyInfo: '**EncryptedPrivateKeyInfo**. DER-encoded ASN.1 EncryptedPrivateKeyInfo
+          of the private key'
+        Custom: "**Custom**. Custom, external, specific data"
+        AlgorithmIdentifier: '**AlgorithmIdentifier**. DER-encoded ASN.1 AlgorithmIdentifier
+          naming the parameters of a private key'
     KeyType:
       type: string
       enum:
@@ -3746,6 +3946,11 @@ components:
       - Public
       - Private
       - Split
+      x-enumDescriptions:
+        Secret: '**Secret key**. Symmetric secret key'
+        Public: '**Public key**. Asymmetric public key'
+        Private: '**Private key**. Asymmetric private key'
+        Split: '**Split key**. Secret or private key split into parts'
     MetadataAttribute:
       description: Metadata Attribute definition
       oneOf:

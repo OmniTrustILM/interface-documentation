@@ -720,6 +720,10 @@ components:
       - X.509
       - SSH
       - CVC
+      x-enumDescriptions:
+        X.509: '**X.509**'
+        SSH: '**SSH**'
+        CVC: "**CVC**. Card verifiable certificate, BSI TR-03110 Part 3"
     CodeBlockAttributeContentData:
       type: object
       properties:
@@ -1340,6 +1344,9 @@ components:
       enum:
       - none
       - encrypted
+      x-enumDescriptions:
+        none: '**No Protection**. Attribute content is in plain text'
+        encrypted: '**Encrypted**. Attribute content is encrypted by a PBE cipher'
     RangeAttributeConstraint:
       type: object
       description: Range attribute constraint to specify boundaries for integer value
@@ -1734,6 +1741,13 @@ components:
       - tsp
       - ilm_native
       - internal_tsa
+      x-enumDescriptions:
+        csc_api: '**CSC API Protocol**. Cloud Signature Consortium API v2'
+        tsp: '**Timestamping Protocol**. Timestamping Protocol based on RFC 3161'
+        ilm_native: '**ILM Native API**. ILM''s own synchronous signing API for server-side
+          integrations'
+        internal_tsa: "**Internal TSA**. In-process timestamp issuance by the signing\
+          \ engine, recorded but never reachable by a client"
     SigningRecordListDto:
       type: object
       description: Signing Record details for listing
@@ -1803,12 +1817,20 @@ components:
       enum:
       - managed
       - delegated
+      x-enumDescriptions:
+        managed: '**Managed Signing**. ILM manages the signing workflow'
+        delegated: '**Delegated Signing**. ILM delegates the signing to an external
+          signing service'
     SigningWorkflowType:
       type: string
       enum:
       - content_signing
       - raw_signing
       - timestamping
+      x-enumDescriptions:
+        content_signing: '**Content Signing**. Signing of content'
+        raw_signing: '**Raw Signing**. Signing of raw data'
+        timestamping: '**Timestamping**. Timestamping of data'
     StringAttributeContentV2:
       type: object
       description: String attribute content

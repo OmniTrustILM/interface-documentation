@@ -6729,6 +6729,10 @@ components:
       - X.509
       - SSH
       - CVC
+      x-enumDescriptions:
+        X.509: '**X.509**'
+        SSH: '**SSH**'
+        CVC: "**CVC**. Card verifiable certificate, BSI TR-03110 Part 3"
     CodeBlockAttributeContentData:
       type: object
       properties:
@@ -7340,6 +7344,9 @@ components:
       enum:
       - none
       - encrypted
+      x-enumDescriptions:
+        none: '**No Protection**. Attribute content is in plain text'
+        encrypted: '**Encrypted**. Attribute content is encrypted by a PBE cipher'
     RangeAttributeConstraint:
       type: object
       description: Range attribute constraint to specify boundaries for integer value
@@ -7873,6 +7880,13 @@ components:
       - staticOnly
       - connectorOnly
       - merge
+      x-enumDescriptions:
+        staticOnly: '**Static only**. Use only the RA Profile static set; ignore the
+          connector supplied set (default)'
+        connectorOnly: '**Connector only**. Use only the connector supplied set; ignore
+          the static set'
+        merge: '**Merge**. Union of both sets; on a key conflict the connector definition
+          wins and the static set contributes only what the connector did not supply'
     BaseAttributeDto:
       type: object
       description: Base Attribute definition
@@ -9002,6 +9016,10 @@ components:
       - pkcs10
       - crmf
       - cvc
+      x-enumDescriptions:
+        pkcs10: '**PKCS#10**. PKCS#10 Certificate Request'
+        crmf: '**CRMF**. Certificate Request Message Format'
+        cvc: "**CVC**. Card verifiable certificate request, BSI TR-03110 Part 3"
     ClientCertificateIssueRequestDto:
       type: object
       properties:
@@ -9237,6 +9255,11 @@ components:
       - location
       - ilmKey
       - none
+      x-enumDescriptions:
+        location: '**Location**. Certificate is renewed and replaced in its locations'
+        ilmKey: '**Key held by the platform**. Certificate is renewed with the key
+          held by the platform'
+        none: '**None**. Certificate cannot be renewed automatically'
     CertificateAutoRenewalDto:
       type: object
       properties:
@@ -9524,6 +9547,20 @@ components:
       - enrollScep
       - enrollCmp
       - enrollEst
+      x-enumDescriptions:
+        revoke: '**Revoke**. Revoke the certificate'
+        renew: '**Renew**. Renew the certificate with the same key'
+        rekey: '**Rekey**. Renew the certificate with a new key'
+        validate: '**Validate**. Validate the certificate'
+        checkCompliance: '**Check compliance**. Check the certificate against compliance
+          profiles'
+        validateChain: '**Validate chain**. Build and validate the chain of the certificate'
+        pushToLocation: '**Push to location**. Push the certificate to a location'
+        discover: '**Discover**. Discover certificates of the type'
+        enrollAcme: '**Enroll with ACME**. Enrollment through the ACME protocol'
+        enrollScep: '**Enroll with SCEP**. Enrollment through the SCEP protocol'
+        enrollCmp: '**Enroll with CMP**. Enrollment through the CMP protocol'
+        enrollEst: '**Enroll with EST**. Enrollment through the EST protocol'
     CertificateProtocol:
       type: string
       enum:
@@ -9597,6 +9634,11 @@ components:
       - expired
       - locked
       - closed
+      x-enumDescriptions:
+        active: '**Active**. Registration is active; the challenge gates issue/rekey'
+        expired: '**Expired**. The issuance window has passed'
+        locked: '**Locked**. Locked after too many failed challenge attempts'
+        closed: '**Closed**. Behaves as unregistered (operator-closed or terminal)'
     CertificateRenewalInfoDto:
       type: object
       properties:
@@ -9663,6 +9705,18 @@ components:
       - failed
       - issued
       - revoked
+      x-enumDescriptions:
+        requested: '**Requested**'
+        rejected: '**Rejected**'
+        pending_approval: '**Pending approval**'
+        pending_issue: '**Pending issue**. Issue action pending (CA approval)'
+        pending_revoke: '**Pending revoke**. Revoke action pending (CA approval)'
+        pending_registration: '**Pending registration**. Registration action pending
+          (CA approval / async)'
+        registered: '**Registered**. Pre-registered; awaiting issue'
+        failed: '**Failed**. Issue action failed'
+        issued: '**Issued**'
+        revoked: '**Revoked**'
     CertificateSubjectType:
       type: string
       enum:
@@ -9670,6 +9724,14 @@ components:
       - selfSignedEndEntity
       - intermediateCa
       - rootCa
+      x-enumDescriptions:
+        endEntity: '**End Entity**. Certificate issued by a Certificate Authority.'
+        selfSignedEndEntity: "**Self-signed End Entity**. Certificate signed by itself,\
+          \ not issued by certificate authority."
+        intermediateCa: '**Intermediate CA**. Certificate of certificate authority
+          that is used to issue end entity certificate and isn’t the top of the chain
+          authority.'
+        rootCa: '**Root CA**. Certificate of the top of the chain certificate authority.'
     CertificateTrustDto:
       type: object
       description: Trust of a certificate
@@ -10140,6 +10202,21 @@ components:
       - SPHINCS+
       - AES
       - Unknown
+      x-enumDescriptions:
+        RSA: '**RSA**. Rivest–Shamir–Adleman'
+        ECDSA: '**ECDSA**. Elliptic Curve Digital Signature Algorithm'
+        FALCON: '**FALCON**. Fast Fourier lattice-based compact signatures over NTRU'
+        ML-DSA: "**ML-DSA**. Post-quantum Module-Lattice-Based digital signature algorithm\
+          \ standardized by NIST, also known as CRYSTALS-Dilithium"
+        SLH-DSA: "**SLH-DSA**. Post-quantum stateless hash-based digital signature\
+          \ scheme standardized by NIST, also known as SPHINCS+"
+        ML-KEM: "**ML-KEM**. Post-quantum Module-Lattice-Based Key-Encapsulation mechanism\
+          \ and the primary KEM standardized by NIST, also known as CRYSTALS-Kyber"
+        CRYSTALS-Dilithium: '**CRYSTALS-Dilithium**. Post-quantum lattice-based signature
+          scheme'
+        SPHINCS+: '**SPHINCS+**. Post-quantum stateless hash-based signature scheme'
+        AES: '**AES**. Advanced Encryption Standard'
+        Unknown: '**Unknown**. Key algorithm not recognized'
     KeyDto:
       type: object
       properties:
@@ -10212,6 +10289,17 @@ components:
       - EncryptedPrivateKeyInfo
       - Custom
       - AlgorithmIdentifier
+      x-enumDescriptions:
+        Raw: '**Raw**. Encoded key in raw format'
+        SubjectPublicKeyInfo: '**SubjectPublicKeyInfo**. DER-encoded ASN.1 SubjectPublicKeyInfo
+          of the public key'
+        PrivateKeyInfo: '**PrivateKeyInfo**. DER-encoded ASN.1 PrivateKeyInfo of the
+          private key'
+        EncryptedPrivateKeyInfo: '**EncryptedPrivateKeyInfo**. DER-encoded ASN.1 EncryptedPrivateKeyInfo
+          of the private key'
+        Custom: "**Custom**. Custom, external, specific data"
+        AlgorithmIdentifier: '**AlgorithmIdentifier**. DER-encoded ASN.1 AlgorithmIdentifier
+          naming the parameters of a private key'
     KeyItemDto:
       type: object
       properties:
@@ -10359,6 +10447,11 @@ components:
       - Public
       - Private
       - Split
+      x-enumDescriptions:
+        Secret: '**Secret key**. Symmetric secret key'
+        Public: '**Public key**. Asymmetric public key'
+        Private: '**Private key**. Asymmetric private key'
+        Split: '**Split key**. Secret or private key split into parts'
     KeyUsage:
       type: string
       enum:
@@ -10368,6 +10461,28 @@ components:
       - decrypt
       - wrap
       - unwrap
+      x-enumDescriptions:
+        sign: "**Sign**. Allow for signing. Applies to Sign operation. Valid for PGP\
+          \ Key, Private Key"
+        verify: "**Verify**. Allow for signature verification. Applies to Signature\
+          \ Verify and Validate operations. Valid for PGP Key, Certificate and Public\
+          \ Key."
+        encrypt: "**Encrypt**. Allow for encryption. Applies to Encrypt operation.\
+          \ Valid for PGP Key, Private Key, Public Key and Symmetric Key. Encryption\
+          \ for the purpose of wrapping is separate Wrap Key value."
+        decrypt: "**Decrypt**. Allow for decryption. Applies to Decrypt operation.\
+          \ Valid for PGP Key, Private Key, Public Key and Symmetric Key. Decryption\
+          \ for the purpose of unwrapping is separate Unwrap Key value."
+        wrap: "**Wrap key**. Allow for key wrapping. Applies to Get operation when\
+          \ wrapping is required by Wrapping Specification is provided on the object\
+          \ used to Wrap. Valid for PGP Key, Private Key and Symmetric Key. Note:\
+          \ even if the underlying wrapping mechanism is encryption, this value is\
+          \ logically separate."
+        unwrap: "**Unwrap key**. Allow for key unwrapping. Applies to Get operation\
+          \ when unwrapping is required on the object used to Unwrap.  Valid for PGP\
+          \ Key, Private Key, Public Key and Symmetric Key. Not interchangeable with\
+          \ Decrypt. Note: even if the underlying unwrapping mechanism is decryption,\
+          \ this value is logically separate."
     LocationDto:
       type: object
       properties:
@@ -10457,12 +10572,24 @@ components:
       - esign
       - eseal
       - web
+      x-enumDescriptions:
+        esign: '**Qualified Signature**. id-etsi-qct-esign (0.4.0.1862.1.6.1) — natural
+          person signature'
+        eseal: '**Qualified Seal**. id-etsi-qct-eseal (0.4.0.1862.1.6.2) — legal entity
+          seal'
+        web: '**Qualified Website Authentication**. id-etsi-qct-web (0.4.0.1862.1.6.3)
+          — website authentication'
     RenewalWindowSource:
       type: string
       enum:
       - policy
       - authority
       - forced
+      x-enumDescriptions:
+        policy: '**Policy**. Window computed from the RA profile renewal settings'
+        authority: '**Certificate authority**. Window suggested by the certificate
+          authority'
+        forced: '**Forced**. Window forced to start immediately'
     Resource:
       type: string
       enum:
@@ -10682,11 +10809,29 @@ components:
       - removalFailed
       - missing
       - unknown
+      x-enumDescriptions:
+        pending: "**Pending**. Stored, not yet applied by the platform"
+        applying: '**Applying**. A platform rollout carrying it is running'
+        applied: '**Applied**. The platform carries it'
+        failed: '**Failed**. The last platform rollout carrying it failed'
+        removing: '**Removing**. Removal requested; the platform rollout dropping
+          it has not finished'
+        removalFailed: '**Removal Failed**. The platform rollout that should have
+          dropped it failed'
+        missing: "**Missing on Platform**. Trusted by ILM, but the platform no longer\
+          \ holds it"
+        unknown: "**Unknown**. The platform has not been reachable since the change,\
+          \ or reports no state"
     TrustedCertificatePurpose:
       type: string
       enum:
       - validation
       - platform
+      x-enumDescriptions:
+        validation: '**Validation**. Accepted as a trust anchor when validating inventory
+          certificates'
+        platform: "**Platform**. Trusted by the platform's services and connectors\
+          \ for TLS connections, and thereby accepted for certificate sign-in"
     X509CertificateDetail:
       type: object
       properties:
@@ -11545,6 +11690,10 @@ components:
       - created
       - existing
       - adopted
+      x-enumDescriptions:
+        created: '**Created**. Made by this call'
+        existing: '**Existing**. Already in the inventory; nothing changed'
+        adopted: '**Adopted**. A private key added to an existing public-key record'
     InspectedEntryKind:
       type: string
       description: "What one entry of an uploaded file turned out to be. The kind\
@@ -11556,6 +11705,15 @@ components:
       - privateKey
       - secretKey
       - signingRequest
+      x-enumDescriptions:
+        keyPairWithChain: '**Key pair with chain**. A private key together with its
+          certificate and any issuers found alongside it'
+        certificate: '**Certificate**. A certificate with no private key'
+        privateKey: '**Private key**. A private key with no certificate'
+        secretKey: '**Secret key**. A secret key'
+        signingRequest: "**Signing request**. A certificate signing request. It is\
+          \ reported so a caller can see what a file holds, and is not something the\
+          \ certificate import operation takes in."
     BulkEarlyRenewalRequestDto:
       type: object
       properties:
@@ -12141,6 +12299,11 @@ components:
       - RENEW
       - REVOKE
       - REGISTER
+      x-enumDescriptions:
+        ISSUE: '**Issue**. Issue a new certificate'
+        RENEW: '**Renew**. Renew an existing certificate'
+        REVOKE: '**Revoke**. Revoke a certificate'
+        REGISTER: '**Register**. Register (pre-enroll) a certificate before issuance'
     OperationSupport:
       type: object
       description: Per-operation support flags for an authority/RA profile.
@@ -12240,11 +12403,17 @@ components:
       enum:
       - raw
       - pkcs7
+      x-enumDescriptions:
+        raw: "**Raw**. Raw certificate format, extension based on encoding"
+        pkcs7: '**PKCS#7**. PKCS#7 certificate format'
     CertificateFormatEncoding:
       type: string
       enum:
       - pem
       - der
+      x-enumDescriptions:
+        pem: '**PEM**. PEM certificate format encoding'
+        der: '**DER**. DER certificate format encoding'
     CertificateDownloadResponseDto:
       type: object
       properties:
@@ -12314,6 +12483,15 @@ components:
       - replacement
       - pending
       - link
+      x-enumDescriptions:
+        renewal: '**Renewal**. Successor certificate is renewal of predecessor certificate'
+        rekey: '**Rekey**. Successor certificate is rekey of predecessor certificate'
+        replacement: '**Replacement**. Successor certificate is replacement of predecessor
+          certificate'
+        pending: '**Pending**. The relation type is to be decided after successor
+          certificate is issued'
+        link: "**Link**. Successor certificate is a link certificate of predecessor\
+          \ certificate: it certifies a new key with the key of the predecessor"
     CertificateRelationsDto:
       type: object
       properties:

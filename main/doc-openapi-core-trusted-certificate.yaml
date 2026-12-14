@@ -685,6 +685,11 @@ components:
       enum:
       - validation
       - platform
+      x-enumDescriptions:
+        validation: '**Validation**. Accepted as a trust anchor when validating inventory
+          certificates'
+        platform: "**Platform**. Trusted by the platform's services and connectors\
+          \ for TLS connections, and thereby accepted for certificate sign-in"
     ErrorMessageDto:
       type: object
       properties:
@@ -977,6 +982,19 @@ components:
       - removalFailed
       - missing
       - unknown
+      x-enumDescriptions:
+        pending: "**Pending**. Stored, not yet applied by the platform"
+        applying: '**Applying**. A platform rollout carrying it is running'
+        applied: '**Applied**. The platform carries it'
+        failed: '**Failed**. The last platform rollout carrying it failed'
+        removing: '**Removing**. Removal requested; the platform rollout dropping
+          it has not finished'
+        removalFailed: '**Removal Failed**. The platform rollout that should have
+          dropped it failed'
+        missing: "**Missing on Platform**. Trusted by ILM, but the platform no longer\
+          \ holds it"
+        unknown: "**Unknown**. The platform has not been reachable since the change,\
+          \ or reports no state"
     TrustedCertificateApplyRequestDto:
       type: object
       description: Trusted Certificates to re-apply on the platform
@@ -1287,6 +1305,10 @@ components:
       - inProgress
       - succeeded
       - failed
+      x-enumDescriptions:
+        inProgress: '**In Progress**. The platform deployment is queued or running'
+        succeeded: '**Succeeded**. The platform deployed the trusted certificates'
+        failed: '**Failed**. The platform deployment failed'
     TrustedCertificateLastApplyDto:
       type: object
       description: The last deployment of the trusted certificates to the platform
@@ -1335,6 +1357,11 @@ components:
       - provisioning
       - deployment
       - none
+      x-enumDescriptions:
+        provisioning: '**Provisioning**. Platform trust is managed from ILM'
+        deployment: '**Deployment**. Platform trust comes from the deployment configuration
+          and is read-only in ILM'
+        none: '**None**. No platform trust source is configured'
     TrustedCertificateSyncDto:
       type: object
       description: "Health of platform trust in ILM: with the provisioning source,\

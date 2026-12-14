@@ -658,6 +658,13 @@ components:
       - staticOnly
       - connectorOnly
       - merge
+      x-enumDescriptions:
+        staticOnly: '**Static only**. Use only the RA Profile static set; ignore the
+          connector supplied set (default)'
+        connectorOnly: '**Connector only**. Use only the connector supplied set; ignore
+          the static set'
+        merge: '**Merge**. Union of both sets; on a key conflict the connector definition
+          wins and the static set contributes only what the connector did not supply'
     AttributeType:
       type: string
       enum:
@@ -875,6 +882,10 @@ components:
       - X.509
       - SSH
       - CVC
+      x-enumDescriptions:
+        X.509: '**X.509**'
+        SSH: '**SSH**'
+        CVC: "**CVC**. Card verifiable certificate, BSI TR-03110 Part 3"
     ClientAddEndEntityRequestDto:
       type: object
       properties:
@@ -2160,6 +2171,9 @@ components:
       enum:
       - none
       - encrypted
+      x-enumDescriptions:
+        none: '**No Protection**. Attribute content is in plain text'
+        encrypted: '**Encrypted**. Attribute content is encrypted by a PBE cipher'
     RaProfileCertificateRequestAttributesDto:
       type: object
       description: RA Profile static request-attribute definitions and the merge mode.
