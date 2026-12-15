@@ -2937,6 +2937,68 @@ components:
       - pageNumber
       - totalItems
       - totalPages
+    CbomRevisionEvidenceDto:
+      type: object
+      description: "A previously reported occurrence and the revision that assessed\
+        \ it, if available"
+      properties:
+        assetUuid:
+          type: string
+          format: uuid
+          description: Inventory asset identifier at the time the evidence was retained
+        assetName:
+          type:
+          - string
+          - "null"
+          description: Retained asset type as a lowercased code
+        observedCbomUuid:
+          type: string
+          format: uuid
+          description: Identifier of the CBOM revision that reported the occurrence
+        observedVersion:
+          type: integer
+          format: int32
+          description: Version of the CBOM revision that reported the occurrence
+        assessedCbomUuid:
+          type:
+          - string
+          - "null"
+          format: uuid
+          description: "Identifier of the revision that assessed the observation,\
+            \ if available"
+        assessedVersion:
+          type:
+          - integer
+          - "null"
+          format: int32
+          description: "Version of the revision that assessed the observation, if\
+            \ available"
+        status:
+          $ref: "#/components/schemas/CbomRevisionEvidenceStatus"
+        evidence:
+          $ref: "#/components/schemas/CryptographicAssetEvidenceDto"
+          description: Occurrence evidence as reported by the original revision
+      required:
+      - assetUuid
+      - evidence
+      - observedCbomUuid
+      - observedVersion
+      - status
+    CbomRevisionEvidenceStatus:
+      type: string
+      description: How a newer CBOM revision accounts for an earlier positive observation
+      enum:
+      - historical
+      - unverified
+      - confirmedRemoved
+      x-enumDescriptions:
+        historical: '**Historical**. A later revision reported the same observation'
+        unverified: "**Unverified**. The original observation still stands and available\
+          \ coverage does not confirm removal. If the confirming revision is deleted,\
+          \ the status returns to unverified"
+        confirmedRemoved: '**Confirmed removal**. A later revision omitted the observation
+          and supplied complete exact coverage of its location without conflicting
+          incomplete coverage'
     CryptographicAssetDetailDto:
       type: object
       properties:
@@ -3032,6 +3094,14 @@ components:
             \ payload and evidence"
           items:
             $ref: "#/components/schemas/CryptographicAssetSourceDto"
+        revisionEvidence:
+          type: array
+          description: Prior observations attributed to their original CBOM revisions
+          items:
+            $ref: "#/components/schemas/CbomRevisionEvidenceDto"
+        revisionEvidenceTruncated:
+          type: boolean
+          description: Whether more accessible revision evidence exists
         oids:
           type: array
           description: Object identifiers producers attached to this asset; may be
@@ -3044,6 +3114,8 @@ components:
       - oids
       - pqcVerdict
       - quarantined
+      - revisionEvidence
+      - revisionEvidenceTruncated
       - sourceCbomCount
       - sources
       - uuid
@@ -3619,6 +3691,19 @@ components:
           type: object
           additionalProperties: {}
           description: Raw JSON content of CBOM document
+        scanCoverage:
+          type: array
+          description: Recognized producer declarations for this revision
+          items:
+            $ref: "#/components/schemas/CbomScanCoverageDto"
+        revisionEvidence:
+          type: array
+          description: Prior observations and their status for this revision
+          items:
+            $ref: "#/components/schemas/CbomRevisionEvidenceDto"
+        revisionEvidenceTruncated:
+          type: boolean
+          description: Whether more accessible revision evidence exists
         customAttributes:
           type: array
           description: Custom attribute content assigned to this CBOM
@@ -3632,6 +3717,9 @@ components:
       - cryptoMaterial
       - customAttributes
       - protocols
+      - revisionEvidence
+      - revisionEvidenceTruncated
+      - scanCoverage
       - serialNumber
       - source
       - specVersion
@@ -3639,6 +3727,46 @@ components:
       - totalAssets
       - uuid
       - version
+    CbomScanCoverageDto:
+      type: object
+      description: A recognized coverage declaration from the selected CBOM revision.
+        Missing or incomplete coverage cannot confirm removal
+      properties:
+        kind:
+          type: string
+          description: "Producer coverage category, or location for an exact occurrence\
+            \ target"
+          enum:
+          - network
+          - filesystem
+          - location
+        scope:
+          type:
+          - string
+          - "null"
+          description: "A recognized category scope such as loopback or filesystem_root,\
+            \ or the exact TCP endpoint or filesystem path for kind location. Null\
+            \ when the producer scope is unrecognized"
+        outcome:
+          type: string
+          description: Coverage outcome. Only complete exact coverage without conflicting
+            incomplete coverage can confirm removal if the occurrence is omitted
+          enum:
+          - complete
+          - partial
+          - failed
+          - excluded
+          - unknown
+        reasons:
+          type: array
+          description: "Recognized producer reason codes, such as cancelled or timeout.\
+            \ May be empty"
+          items:
+            type: string
+      required:
+      - kind
+      - outcome
+      - reasons
     BulkActionMessageDto:
       type: object
       properties:
