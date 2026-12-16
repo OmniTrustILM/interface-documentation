@@ -3770,6 +3770,22 @@ components:
           description: Recognized producer declarations for this revision
           items:
             $ref: "#/components/schemas/CbomScanCoverageDto"
+        scanCoverageGroups:
+          type: array
+          description: Separate coverage groups for the containing CBOM and its incoming
+            scans
+          items:
+            $ref: "#/components/schemas/CbomScanCoverageGroupDto"
+        scanCoverageOccurrenceLinks:
+          type: array
+          description: Occurrences with an unambiguous match to a coverage scope in
+            this revision
+          items:
+            $ref: "#/components/schemas/CbomScanCoverageOccurrenceLinkDto"
+        scanCoverageOccurrenceLinksTruncated:
+          type: boolean
+          description: Whether additional unambiguous occurrence links exceeded the
+            response limit
         revisionEvidence:
           type: array
           description: Prior observations and their status for this revision
@@ -3794,6 +3810,9 @@ components:
       - revisionEvidence
       - revisionEvidenceTruncated
       - scanCoverage
+      - scanCoverageGroups
+      - scanCoverageOccurrenceLinks
+      - scanCoverageOccurrenceLinksTruncated
       - serialNumber
       - source
       - specVersion
@@ -3833,14 +3852,91 @@ components:
           - unknown
         reasons:
           type: array
-          description: "Recognized producer reason codes, such as cancelled or timeout.\
-            \ May be empty"
+          description: "Recognized producer reason codes, such as cancelled, timeout\
+            \ or read_error. May be empty"
           items:
             type: string
       required:
       - kind
       - outcome
       - reasons
+    CbomScanCoverageGroupDto:
+      type: object
+      description: Coverage declarations belonging to one scan in this CBOM revision
+      properties:
+        direct:
+          type: boolean
+          description: Whether the declarations are from the containing CBOM itself
+        serialNumber:
+          type:
+          - string
+          - "null"
+          description: Serial number of this scan's CBOM
+        version:
+          type:
+          - integer
+          - "null"
+          format: int32
+          description: Revision of this scan's CBOM
+        timestamp:
+          type:
+          - string
+          - "null"
+          format: date-time
+          description: Timestamp supplied by this scan's CBOM
+        sourceId:
+          type:
+          - string
+          - "null"
+          description: Source identifier supplied by this scan's CBOM
+        scopes:
+          type: array
+          description: Recognized coverage declarations. Empty when none are available
+          items:
+            $ref: "#/components/schemas/CbomScanCoverageGroupScope"
+      required:
+      - direct
+      - scopes
+    CbomScanCoverageGroupScope:
+      type: object
+      description: A coverage declaration scoped to its scan
+      properties:
+        localSourceId:
+          type:
+          - string
+          - "null"
+          description: Coverage source identifier local to this scan
+        coverage:
+          $ref: "#/components/schemas/CbomScanCoverageDto"
+      required:
+      - coverage
+    CbomScanCoverageOccurrenceLinkDto:
+      type: object
+      description: An occurrence linked to one coverage scope in the exact CBOM revision
+      properties:
+        componentRef:
+          type: string
+          description: Unique bom-ref of the component in the CBOM component tree
+        occurrenceIndex:
+          type: integer
+          format: int32
+          description: Zero-based index in the component's evidence.occurrences array
+          minimum: 0
+        groupIndex:
+          type: integer
+          format: int32
+          description: Zero-based index in scanCoverageGroups
+          minimum: 0
+        scopeIndex:
+          type: integer
+          format: int32
+          description: Zero-based index in the referenced group's scopes
+          minimum: 0
+      required:
+      - componentRef
+      - groupIndex
+      - occurrenceIndex
+      - scopeIndex
     BulkActionMessageDto:
       type: object
       properties:
