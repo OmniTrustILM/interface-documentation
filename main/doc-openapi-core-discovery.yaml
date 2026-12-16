@@ -3350,6 +3350,11 @@ components:
             \ or an unreadable answer. Part of targetsProcessed, never also counted\
             \ as empty. The discovery does not fail for them, but a run that otherwise\
             \ completes ends with a warning."
+        coverageIncomplete:
+          type: boolean
+          description: "True when the provider could not confirm complete coverage\
+            \ of the requested scope, independent of targetsFailed. False or omitted\
+            \ means no coverage gap was reported, leaving completeness unspecified."
         targetsEmpty:
           type: integer
           format: int64
