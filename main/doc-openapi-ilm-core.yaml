@@ -17742,13 +17742,12 @@ paths:
       tags:
       - Certificate Inventory
       summary: Delete multiple certificates
-      description: "In this operation, when the list of Certificate UUIDs are provided\
-        \ and the filter is left as null or undefined, then the change will be applied\
-        \ only to the list of Certificate UUIDs provided. When the filter is provided\
-        \ in the request, the list of UUIDs will be ignored and the change will be\
-        \ applied for the all the certificates that matches the filter criteria. To\
-        \ apply this change for all the Certificates in the inventory, provide an\
-        \ empty array \"[]\" for the value of \"filters\" in the request body"
+      description: "Deletes the certificates listed in \"uuids\". Deleting by filters\
+        \ is not supported: a request with filters and no UUIDs is refused, and filters\
+        \ sent beside UUIDs are ignored. Deletion runs in the background. It skips\
+        \ certificates that are bound to a user, are trusted, or are used by a current\
+        \ or superseded Signing Profile version. The requester gets a notification\
+        \ for each skipped certificate."
       operationId: bulkDeleteCertificate
       requestBody:
         content:
@@ -17758,7 +17757,7 @@ paths:
         required: true
       responses:
         "200":
-          description: Certificates deleted
+          description: Bulk delete started
           content:
             application/json:
               schema:
@@ -24133,6 +24132,10 @@ paths:
       tags:
       - Certificate Inventory
       summary: Delete a certificate
+      description: "Refused while a user or a Signing Profile version, current or\
+        \ superseded, uses the certificate, and while the certificate is trusted:\
+        \ remove its trust first. A certificate trusted for the platform through the\
+        \ deployment configuration stays until it leaves that configuration."
       operationId: deleteCertificate
       parameters:
       - name: uuid
@@ -24145,6 +24148,18 @@ paths:
       responses:
         "204":
           description: Certificate deleted
+        "422":
+          description: "Certificate is in use or trusted, or a location's connector\
+            \ refused to remove it"
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
+              example:
+              - "Could not delete certificate signer.example.com with UUID 6f1c2a4e-0b7d-4c1e-9a53-2d8e7f6a1b90:\
+                \ it is used by the current version of Signing Profile(s): code-signing."
         "400":
           description: Bad Request
           content:
