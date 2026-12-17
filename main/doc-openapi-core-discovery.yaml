@@ -2722,10 +2722,17 @@ components:
           type: string
         cronExpression:
           type: string
+          description: "Quartz cron expression for the job schedule: six or seven\
+            \ fields, starting with seconds"
+          example: 0 0 2 * * ?
+          minLength: 1
+          pattern: "^\\s*\\S[\\s\\S]*$"
         oneTime:
           type: boolean
         request:
           $ref: "#/components/schemas/DiscoveryDto"
+      required:
+      - cronExpression
     FilterConditionOperator:
       type: string
       enum:

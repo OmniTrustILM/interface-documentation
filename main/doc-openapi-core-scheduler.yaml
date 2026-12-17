@@ -99,6 +99,17 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorMessageDto"
+        "422":
+          description: Unprocessable Content
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
+              example:
+              - Error Message 1
+              - Error Message 2
         "400":
           description: Bad Request
           content:
@@ -369,7 +380,13 @@ components:
       properties:
         cronExpression:
           type: string
-          description: Cron expression for job schedule
+          description: "Quartz cron expression for the job schedule: six or seven\
+            \ fields, starting with seconds"
+          example: 0 0 2 * * ?
+          minLength: 1
+          pattern: "^\\s*\\S[\\s\\S]*$"
+      required:
+      - cronExpression
     ErrorMessageDto:
       type: object
       properties:
