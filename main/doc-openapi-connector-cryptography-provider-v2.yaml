@@ -4031,6 +4031,36 @@ components:
       - KEY_CERTIFIED
       - KEY_UNBOUND
       - PUBLIC_KEY_MISMATCH
+    ProblemCauseDto:
+      type: object
+      description: "One problem behind a refusal, such as a refused attribute or a\
+        \ field that fails validation. Later versions may add members, so a client\
+        \ must ignore members it does not know."
+      properties:
+        name:
+          type: string
+          description: "Name of the attribute the problem concerns, or the path of\
+            \ the field that fails validation; absent when the problem concerns the\
+            \ request as a whole or when the platform knows only the attribute's label"
+          example: visibleSignature
+        reason:
+          type: string
+          description: "Reason for the problem, for the caller to read. A connector's\
+            \ reason must not contain secrets, personal data, document content or\
+            \ an attribute's value."
+          example: "No placement mode is set: a field, coordinates or an anchor."
+          minLength: 1
+        rule:
+          type: string
+          description: Short code of the rule the value breaks
+          example: required
+        fillableBy:
+          type: string
+          description: Group code or attribute name that lets a signing request supply
+            the missing value once the Signing Profile lists it in `allowedSigningRequestAttributes`
+          example: visible_signature_placement
+      required:
+      - reason
     ProblemDetailExtended:
       type: object
       properties:
@@ -4095,6 +4125,12 @@ components:
           format: int32
           description: "Backoff hint, number of seconds after which the client can\
             \ retry the operation. Aligns with Retry-After header."
+        causes:
+          type: array
+          description: "Problems behind the refusal, one cause per refused attribute\
+            \ or failing field. The connector must list them on `ATTRIBUTES_REJECTED`."
+          items:
+            $ref: "#/components/schemas/ProblemCauseDto"
       required:
       - errorCode
       - retryable

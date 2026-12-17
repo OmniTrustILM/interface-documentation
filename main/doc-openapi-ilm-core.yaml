@@ -3070,14 +3070,9 @@ paths:
         "422":
           description: Unprocessable Content
           content:
-            application/json:
+            application/problem+json:
               schema:
-                type: array
-                items:
-                  type: string
-              example:
-              - Error Message 1
-              - Error Message 2
+                $ref: "#/components/schemas/ProblemDto"
         "400":
           description: Bad Request
           content:
@@ -12646,14 +12641,9 @@ paths:
         "422":
           description: Unprocessable Content
           content:
-            application/json:
+            application/problem+json:
               schema:
-                type: array
-                items:
-                  type: string
-              example:
-              - Error Message 1
-              - Error Message 2
+                $ref: "#/components/schemas/ProblemDto"
         "400":
           description: Bad Request
           content:
@@ -12858,10 +12848,10 @@ paths:
       description: "Sign every item of the request with the Signing Profile's key\
         \ and return the signatures in request order. The request succeeds or fails\
         \ as a whole: a failed request returns no signature and writes no signing\
-        \ record. A retry is a new signing. A failure the platform can attribute to\
-        \ one item names it by its identifier; a validation failure names the field\
-        \ path by item index. The operation is synchronous and carries no signature\
-        \ activation data."
+        \ record. A retry is a new signing. When the platform can attribute a refusal\
+        \ to one item, `itemIdentifier` holds that item's identifier. A validation\
+        \ failure names the field path in a cause's `name`, such as `items[0].data`.\
+        \ The operation is synchronous and carries no signature activation data."
       operationId: signRaw
       parameters:
       - name: signingProfileUuid
@@ -12900,14 +12890,9 @@ paths:
             \ an item's length is not the digest size of `digestAlgorithm`, or `certificateFingerprint`\
             \ does not match the certificate the request would be signed with"
           content:
-            application/json:
+            application/problem+json:
               schema:
-                type: array
-                items:
-                  type: string
-              example:
-              - Error Message 1
-              - Error Message 2
+                $ref: "#/components/schemas/ProblemDto"
         "400":
           description: Bad Request
           content:
@@ -12951,9 +12936,9 @@ paths:
       description: "Sign every document of the request at the Signing Profile's signature\
         \ level and return the signing outputs in request order. The request succeeds\
         \ or fails as a whole: a failed request returns no output and writes no signing\
-        \ record for its documents. A retry is a new signing. A failure the platform\
-        \ can attribute to one item names it by its identifier; a validation failure\
-        \ names the field path by item index."
+        \ record for its documents. A retry is a new signing. When the platform can\
+        \ attribute a refusal to one item, `itemIdentifier` holds that item's identifier.\
+        \ A validation failure names the field path in a cause's `name`, such as `items[0].document`."
       operationId: signDocument
       parameters:
       - name: signingProfileUuid
@@ -12991,14 +12976,9 @@ paths:
             \ signature algorithm commits to, the Signing Profile refuses a signing\
             \ request attribute, or the formatting connector refuses a document"
           content:
-            application/json:
+            application/problem+json:
               schema:
-                type: array
-                items:
-                  type: string
-              example:
-              - Error Message 1
-              - Error Message 2
+                $ref: "#/components/schemas/ProblemDto"
         "400":
           description: Bad Request
           content:
@@ -41839,6 +41819,61 @@ components:
       - $ref: "#/components/schemas/RawSigningWorkflowRequestDto"
       required:
       - type
+    ProblemCauseDto:
+      type: object
+      description: "One problem behind a refusal, such as a refused attribute or a\
+        \ field that fails validation. Later versions may add members, so a client\
+        \ must ignore members it does not know."
+      properties:
+        name:
+          type: string
+          description: "Name of the attribute the problem concerns, or the path of\
+            \ the field that fails validation; absent when the problem concerns the\
+            \ request as a whole or when the platform knows only the attribute's label"
+          example: visibleSignature
+        reason:
+          type: string
+          description: "Reason for the problem, for the caller to read. A connector's\
+            \ reason must not contain secrets, personal data, document content or\
+            \ an attribute's value."
+          example: "No placement mode is set: a field, coordinates or an anchor."
+          minLength: 1
+        rule:
+          type: string
+          description: Short code of the rule the value breaks
+          example: required
+        fillableBy:
+          type: string
+          description: Group code or attribute name that lets a signing request supply
+            the missing value once the Signing Profile lists it in `allowedSigningRequestAttributes`
+          example: visible_signature_placement
+      required:
+      - reason
+    ProblemDto:
+      type: object
+      description: "Problem document the platform returns for a refused request, served\
+        \ as `application/problem+json`. Later versions may add members, so a client\
+        \ must ignore members it does not know."
+      properties:
+        detail:
+          type: string
+          description: "Summary of the refusal, written by the platform"
+          example: The signing request attributes were refused.
+          minLength: 1
+        itemIdentifier:
+          type: string
+          description: Identifier of the request item the refusal belongs to; absent
+            when the refusal concerns the request as a whole
+          example: contract-17.pdf
+        causes:
+          type: array
+          description: "Problems behind the refusal, at least one"
+          items:
+            $ref: "#/components/schemas/ProblemCauseDto"
+          minItems: 1
+      required:
+      - causes
+      - detail
     CertificateRelationType:
       type: string
       enum:

@@ -304,7 +304,7 @@ paths:
             - `SIGNATURE_NOT_FOUND` — the document carries no signature to attach the timestamp to.
             - `DOCUMENT_MALFORMED` — the document or token cannot be parsed.
             - `DOCUMENT_SIGNING_FORBIDDEN` — the document's permissions forbid adding the timestamp.
-            - `ATTRIBUTES_REJECTED` — a formatting attribute is invalid; the detail names the attributes.
+            - `ATTRIBUTES_REJECTED` — a formatting attribute is invalid; the connector must list each refused attribute in `causes`.
             - `SIGNATURE_TIMESTAMP_PLACEMENT_REJECTED` — the signature cannot hold its timestamp at the placement the profile selects.
             - `CONTEXT_MISMATCH` — the token covers an imprint other than the one this document produces.
             - `PARAMETER_UNSUPPORTED` — the requested family or detachedContent is unsupported by the connector, or the family declares `timestampSignatureAlgorithms` and the token is signed under an algorithm outside them.
@@ -373,7 +373,7 @@ paths:
             - `SIGNATURE_NOT_FOUND` — the document carries no signature to timestamp.
             - `DOCUMENT_MALFORMED` — the document cannot be parsed as the declared format.
             - `DOCUMENT_SIGNING_FORBIDDEN` — the document's permissions forbid adding the timestamp.
-            - `ATTRIBUTES_REJECTED` — a formatting attribute is invalid; the detail names the attributes.
+            - `ATTRIBUTES_REJECTED` — a formatting attribute is invalid; the connector must list each refused attribute in `causes`.
             - `SIGNATURE_TIMESTAMP_PLACEMENT_REJECTED` — the signature cannot hold its timestamp at the placement the profile selects.
             - `PARAMETER_UNSUPPORTED` — the requested family or detachedContent is unsupported by the connector.
             - `VALIDATION_FAILED` — the body is readable but breaks a field rule, such as an absent or malformed family.
@@ -444,7 +444,7 @@ paths:
                 $ref: "#/components/schemas/ProblemDetailExtended"
         "422":
           description: |-
-            - `ATTRIBUTES_REJECTED` — a signing request attribute is undeclared or invalid, or the signing request attributes merged over the profile values are incomplete or contradictory; the detail names the attributes.
+            - `ATTRIBUTES_REJECTED` — a signing request attribute is undeclared or invalid, or the signing request attributes merged over the profile values are incomplete or contradictory; the connector must list each refused attribute in `causes`, with `fillableBy` when a signing request may supply a missing value.
             - `DOCUMENT_MALFORMED` — the document cannot be parsed as the declared format.
             - `DOCUMENT_SIGNING_FORBIDDEN` — the document forbids the requested signature, such as a certification of a document already signed.
             - `PARAMETER_UNSUPPORTED` — the requested family, the signatureAlgorithm, the targetLevel, the document's transfer mode or the requested visible signature is unsupported by the connector.
@@ -2381,6 +2381,36 @@ components:
       - KEY_CERTIFIED
       - KEY_UNBOUND
       - PUBLIC_KEY_MISMATCH
+    ProblemCauseDto:
+      type: object
+      description: "One problem behind a refusal, such as a refused attribute or a\
+        \ field that fails validation. Later versions may add members, so a client\
+        \ must ignore members it does not know."
+      properties:
+        name:
+          type: string
+          description: "Name of the attribute the problem concerns, or the path of\
+            \ the field that fails validation; absent when the problem concerns the\
+            \ request as a whole or when the platform knows only the attribute's label"
+          example: visibleSignature
+        reason:
+          type: string
+          description: "Reason for the problem, for the caller to read. A connector's\
+            \ reason must not contain secrets, personal data, document content or\
+            \ an attribute's value."
+          example: "No placement mode is set: a field, coordinates or an anchor."
+          minLength: 1
+        rule:
+          type: string
+          description: Short code of the rule the value breaks
+          example: required
+        fillableBy:
+          type: string
+          description: Group code or attribute name that lets a signing request supply
+            the missing value once the Signing Profile lists it in `allowedSigningRequestAttributes`
+          example: visible_signature_placement
+      required:
+      - reason
     ProblemDetailExtended:
       type: object
       properties:
@@ -2445,6 +2475,12 @@ components:
           format: int32
           description: "Backoff hint, number of seconds after which the client can\
             \ retry the operation. Aligns with Retry-After header."
+        causes:
+          type: array
+          description: "Problems behind the refusal, one cause per refused attribute\
+            \ or failing field. The connector must list them on `ATTRIBUTES_REJECTED`."
+          items:
+            $ref: "#/components/schemas/ProblemCauseDto"
       required:
       - errorCode
       - retryable
@@ -2472,10 +2508,17 @@ components:
           minLength: 1
         reason:
           type: string
-          description: "Reason the connector cannot use the value, for the operator\
-            \ to read"
+          description: "Reason why the connector refuses the attribute, such as a\
+            \ value it cannot use or a value the profile must set. The platform shows\
+            \ the reason to the caller, so the connector's reason must not contain\
+            \ secrets, personal data, document content or an attribute's value."
           example: The font file cannot be parsed
           minLength: 1
+        fillableBy:
+          type: string
+          description: Group code or attribute name that lets a signing request supply
+            the missing value once the Signing Profile lists it in `allowedSigningRequestAttributes`
+          example: visible_signature_placement
       required:
       - attributeName
       - reason
