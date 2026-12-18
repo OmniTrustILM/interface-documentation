@@ -109,7 +109,9 @@ paths:
       requestBody:
         description: List Orders JWS Payload
         content:
-          application/jose+json: {}
+          application/jose+json:
+            schema:
+              type: string
         required: true
       responses:
         "200":
@@ -117,9 +119,7 @@ paths:
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/Order"
+                $ref: "#/components/schemas/OrderList"
         "400":
           description: Bad Request
           content:
@@ -172,7 +172,9 @@ paths:
       requestBody:
         description: Get Order details payload
         content:
-          application/jose+json: {}
+          application/jose+json:
+            schema:
+              type: string
         required: true
       responses:
         "200":
@@ -542,7 +544,9 @@ paths:
       requestBody:
         description: Download Certificate Payload
         content:
-          application/jose+json: {}
+          application/jose+json:
+            schema:
+              type: string
         required: true
       responses:
         "200":
@@ -778,7 +782,9 @@ paths:
       requestBody:
         description: List Orders JWS Payload
         content:
-          application/jose+json: {}
+          application/jose+json:
+            schema:
+              type: string
         required: true
       responses:
         "200":
@@ -786,9 +792,7 @@ paths:
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: "#/components/schemas/Order"
+                $ref: "#/components/schemas/OrderList"
         "400":
           description: Bad Request
           content:
@@ -841,7 +845,9 @@ paths:
       requestBody:
         description: Get Order details payload
         content:
-          application/jose+json: {}
+          application/jose+json:
+            schema:
+              type: string
         required: true
       responses:
         "200":
@@ -1207,7 +1213,9 @@ paths:
       requestBody:
         description: Download Certificate Payload
         content:
-          application/jose+json: {}
+          application/jose+json:
+            schema:
+              type: string
         required: true
       responses:
         "200":
@@ -1830,6 +1838,18 @@ components:
       - detail
       - instance
       - type
+    OrderList:
+      type: object
+      properties:
+        orders:
+          type: array
+          description: URLs of the Orders of the Account
+          example:
+          - https://someserver.com/api/v1/protocols/acme/profile/order/YT65KFut6
+          items:
+            type: string
+      required:
+      - orders
     Identifier:
       type: object
       properties:
