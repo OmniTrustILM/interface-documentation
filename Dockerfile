@@ -16,6 +16,7 @@ RUN for file in /home/app/*.yaml; do redocly build-docs "$file" -o "${file/yaml/
 FROM nginx:stable-alpine
 
 # Patch base-image packages that the org Trivy gate flags as HIGH:
+#   busybox, busybox-binsh - CVE-2026-38753, CVE-2026-38755, CVE-2026-124747, CVE-2025-60876
 #   libcrypto3, libssl3 - CVE-2026-14456
 #   libexpat            - CVE-2026-93990, CVE-2026-77214
 #   libuuid             - CVE-2026-53612, CVE-2026-53613, CVE-2026-53614, CVE-2026-76642,
@@ -24,6 +25,8 @@ FROM nginx:stable-alpine
 # The pinned minimums make the build fail fast if a fixed package ever goes missing.
 # Raising one also changes this layer, so the build cache cannot serve the old packages.
 RUN apk add --no-cache --upgrade \
+        "busybox>=1.37.0-r35" \
+        "busybox-binsh>=1.37.0-r35" \
         "libcrypto3>=3.5.8-r0" \
         "libexpat>=2.9.0-r0" \
         "libssl3>=3.5.8-r0" \
